@@ -1,6 +1,6 @@
 {
   "name": "CSC14005 - Lab 01: Linear Regression",
-  "main_doc": "main.tex",
+  "main_doc": "report/main.tex",
   "engine": "latexmk",
   "tex": {
     "distribution": "other",
@@ -14,7 +14,18 @@
   },
   "color": "#fbf8cc",
   "kind": "",
-  "exports": [],
+  "exports": [
+    {
+      "date": 1795537994.7196767,
+      "filename": "CSC14005_-_Lab_01_Linear_Regression.pdf",
+      "path": "/home/wondebuk/Downloads/CSC14005_-_Lab_01_Linear_Regression.pdf"
+    },
+    {
+      "date": 1795761966.1821237,
+      "filename": "CSC14005_-_Lab_01_Linear_Regression.pdf",
+      "path": "/home/wondebuk/Downloads/CSC14005_-_Lab_01_Linear_Regression.pdf"
+    }
+  ],
   "hidden": false,
   "forked_from": null
 }

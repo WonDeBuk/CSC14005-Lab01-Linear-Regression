@@ -5,9 +5,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
-PROCESSED_DIR = DATA_DIR / "processed"
 MODELS_DIR = ROOT / "models"
-FIGURES_DIR = ROOT / "figures"
+REPORT_DIR = ROOT / "report"
+FIGURES_DIR = REPORT_DIR / "figures"
 
 RANDOM_STATE = 42
 N_TRAIN = 854  # P9: np.random.default_rng(42).permutation, first 854 rows train, last 213 test

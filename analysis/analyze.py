@@ -10,8 +10,8 @@ Outputs:
     - analysis/out/ridge_path.csv        (Ridge CV RMSE and coefficients vs lambda)
     - analysis/out/bias_variance.csv     (Bootstrap B=200 Bias^2-Variance decomposition)
     - analysis/out/robustness.json       (Split ratio & Gaussian noise sensitivity)
-    - tables/*.tex                       (publication-ready LaTeX tables)
-    - tables/numbers.tex                 (\\newcommand macros for every reported number)
+    - report/tables/*.tex                       (publication-ready LaTeX tables)
+    - report/tables/numbers.tex                 (\\newcommand macros for every reported number)
 
 All random operations use config.RANDOM_STATE (42).
 """
@@ -53,7 +53,7 @@ from linreg.train import train_all
 
 ROOT = config.ROOT
 OUT = ROOT / "analysis" / "out"
-TABLES = ROOT / "tables"
+TABLES = config.REPORT_DIR / "tables"
 TARGET = config.DATASET["target"]
 SEED = config.RANDOM_STATE
 
@@ -152,7 +152,7 @@ macro("nHybridMissed", str(int((df["HYBRID"] == 1).sum() - (df["HYBRID_NAME"] ==
 macro("nNoGear", str(int(df["NOGEAR"].sum())))
 macro("nGeared", vn(int((df["NOGEAR"] == 0).sum()), 0))
 
-# Table: P5 mapping of 16 VEHICLECLASS levels into 5 BODY groups
+# Table: mapping of 16 VEHICLECLASS levels into 5 BODY groups
 body_order = ["small", "midlarge", "suv", "pickup", "van"]
 body_map_rows = []
 for bkey in body_order:
@@ -381,7 +381,7 @@ nb_pairs = [
     ("M3", "M2", "Thêm nhiên liệu, thân xe, hộp số"),
     ("M3h", "M3", "Thêm cờ hybrid (đã sửa nhãn)"),
     ("M4", "M3", "Thêm dung tích², dung tích × (D, E85)"),
-    ("M5", "M4", "Chính quy hóa Ridge (λ = 3)"),
+    ("M5", "M4", "Ridge regularization (λ = 3)"),
     ("M4log", "M4", "Biến đổi log(CO₂) + Duan"),
     ("M8b", "M3h", "Thêm dung tích × (bán tải, van, hybrid)"),
 ]
@@ -546,7 +546,7 @@ for i, n in enumerate(names):
     )
 (TABLES / "coef-m3h.tex").write_text(
     "\\begin{tabular}{@{}l r c c r c@{}}\n\\toprule\n"
-    "Biến & $\\hat\\beta$ (g/km) & KTC 95\\% (OLS) & KTC 95\\% (HC3) & $p$ (HC3) & KĐTin 95\\% (M6) \\\\\n\\midrule\n"
+    "Biến & $\\hat\\beta$ (g/km) & KTC 95\\% (OLS) & KTC 95\\% (HC3) & $p$ (HC3) & CrI 95\\% (M6) \\\\\n\\midrule\n"
     + "\n".join(coef_rows)
     + "\n\\bottomrule\n\\end{tabular}\n"
 )
@@ -587,7 +587,7 @@ macro("pCvt", pval(p_hc3["TRANS_TYPE_AV"]))
 macro("seEngineOls", vn(ols.bse[names.index("ENGINESIZE")], 2))
 macro("seEngineHc", vn(hc3.bse[names.index("ENGINESIZE")], 2))
 
-# Old vs fixed hybrid flag comparison (P8 before/after)
+# Old vs fixed hybrid flag comparison (before/after)
 h_old = sm.OLS.from_formula(
     f"{TARGET} ~ ENGINESIZE + CYLINDERS + GEARS + NOGEAR + HYBRID_NAME + "
     "C(FUELTYPE, Treatment('X')) + C(BODY, Treatment('small')) + C(TRANS_TYPE, Treatment('A'))",

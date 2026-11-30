@@ -1,7 +1,7 @@
 % Fig 07: learning curves of M1, M3h and M8b (10-fold CV). Legend cleanly below x-axis.
 \begin{tikzpicture}
 \begin{axis}[rpt, width=0.90\textwidth, height=5.8cm,
-  title={Đường cong học tập (nét liền: RMSE CV 10-fold $\pm$ 1 ĐLC; nét đứt: RMSE huấn luyện)},
+  title={Learning curve (nét liền: RMSE CV 10-fold $\pm$ 1 ĐLC; nét đứt: RMSE huấn luyện)},
   xlabel={Số quan sát huấn luyện}, ylabel={RMSE (g/km)}, ymin=17.5, ymax=36.5,
   legend style={at={(0.5,-0.26)}, anchor=north, legend columns=3, column sep=8pt}]
   \addplot[name path=a1, draw=none, forget plot] table[x=n, y=M1hi] {\figdata{fig07-learning}};
