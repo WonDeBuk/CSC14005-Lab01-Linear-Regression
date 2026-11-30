@@ -16,7 +16,7 @@ const MODEL_FILE: Record<Body, string> = {
   pickup: 'truck',
   van: 'van',
 }
-// Fuel colours, matching the CSS palette (cyan, gold, violet, orange).
+// Fuel colours: cyan, gold and orange match the CSS palette; violet is used only here.
 export const FUEL_COLOR: Record<Fuel, string> = { X: '#5CE1E6', Z: '#F2C14E', D: '#8C9CFF', E: '#FF8A3D' }
 
 const CAR_LENGTH = 4

@@ -14,7 +14,7 @@ Bộ dữ liệu là bảng xếp hạng tiêu thụ nhiên liệu và phát th�
     Cột gốc & Cách xử lý / đặc trưng dẫn xuất & Lý do kỹ thuật và thống kê \\
     \midrule
     \texttt{MODELYEAR} & Loại bỏ & Cột hằng (2014, phương sai 0 $\Rightarrow X^\top X$ suy biến) \\
-    \texttt{FUELCONSUMPTION\_*} & Loại bỏ cả 4 cột tiêu thụ nhiên liệu & Cột MPG là đổi đơn vị; \COtwo{} quy đổi trực tiếp từ đây (rò rỉ mục tiêu) \\
+    \texttt{FUELCONSUMPTION\_*} & Loại bỏ cả 4 cột tiêu thụ nhiên liệu & Cột MPG là đổi đơn vị; \COtwo{} quy đổi trực tiếp từ đây (target leakage) \\
     \texttt{ENGINESIZE}, \texttt{CYLINDERS} & Giữ dạng số; thêm bình phương và tương tác ở M4, M8b & Hai biến động cơ chính; giữ cả hai dù VIF sát 10 để kiểm định riêng và đối chiếu Ridge \\
     \texttt{FUELTYPE} & Mã hóa 3 biến giả (\texttt{Z}, \texttt{D}, \texttt{E}; tham chiếu \texttt{X}) & Tránh dummy variable trap; so sánh trực tiếp với xăng thường \\
     \texttt{VEHICLECLASS} & Gom \nVehicleClasses{} hạng thành \texttt{BODY} (5 nhóm; 4 biến giả, tham chiếu xe nhỏ) & Tránh phình sai số chuẩn ở \nSparseClasses{} hạng ít mẫu ($n < 15$) và tránh dummy variable trap \\
@@ -25,22 +25,23 @@ Bộ dữ liệu là bảng xếp hạng tiêu thụ nhiên liệu và phát th�
   \end{tabular}
 \end{table}
 
-\subsection{Phân tích khám phá dữ liệu và kiểm tra rò rỉ dữ liệu}
+\subsection{Phân tích khám phá dữ liệu và kiểm tra data leakage}
 
-\subsubsection{Cột hằng, rò rỉ dữ liệu và cặp xe đa nhiên liệu}
+\subsubsection{Cột hằng, data leakage và cặp xe flex-fuel}
 \label{sec:leakage}
-Qua rà soát sơ bộ các thuộc tính, cột \texttt{MODELYEAR} nhận duy nhất giá trị 2014 (phương sai bằng 0), nếu giữ lại sẽ phụ thuộc tuyến tính hoàn toàn vào cột hệ số chặn làm ma trận $X^\top X$ suy biến; trong khi đó, cột \texttt{FUELCONSUMPTION\_\allowbreak COMB\_MPG} chỉ là phép đổi đơn vị nghịch đảo của \texttt{FUELCONSUMPTION\_COMB}. Quan trọng hơn, kiểm tra tỉ số \texttt{CO2EMISSIONS} / \texttt{FUELCONSUMPTION\_COMB} cho thấy đại lượng này gần như là hằng số tuyệt đối theo từng loại nhiên liệu: \ratioX{} (xăng thường \texttt{X}), \ratioZ{} (xăng cao cấp \texttt{Z}), \ratioD{} (diesel \texttt{D}) và \ratioE{} (ethanol E85 \texttt{E}), với hệ số biến thiên không quá \ratioCvMax\%. Như Hình~\ref{fig:leak-eda}(a) minh họa, toàn bộ quan sát nằm thẳng hàng trên ba đường tuyến tính tách biệt; nếu đưa \texttt{FUELCONSUMPTION\_COMB} cùng tương tác nhiên liệu vào OLS thì mô hình đạt ngay $R^2 = \leakRtwo$ và RMSE $= \leakRmse$ g/km trên tập kiểm tra. Vì lượng phát thải \COtwo{} trong bộ dữ liệu thực chất được quy đổi từ mức tiêu thụ nhiên liệu đo sau thử nghiệm, cả bốn cột \texttt{FUELCONSUMPTION\_*} bắt buộc phải loại bỏ để bài toán phản ánh đúng dự đoán từ thông số thiết kế và không bị rò rỉ dữ liệu.
+Qua rà soát sơ bộ các thuộc tính, cột \texttt{MODELYEAR} nhận duy nhất giá trị 2014 (phương sai bằng 0), nếu giữ lại sẽ phụ thuộc tuyến tính hoàn toàn vào cột hệ số chặn làm ma trận $X^\top X$ suy biến; trong khi đó, cột \texttt{FUELCONSUMPTION\_\allowbreak COMB\_MPG} chỉ là phép đổi đơn vị nghịch đảo của \texttt{FUELCONSUMPTION\_COMB}. Quan trọng hơn, kiểm tra tỉ số \texttt{CO2EMISSIONS} / \texttt{FUELCONSUMPTION\_COMB} cho thấy đại lượng này gần như là hằng số tuyệt đối theo từng loại nhiên liệu: \ratioX{} (xăng thường \texttt{X}), \ratioZ{} (xăng cao cấp \texttt{Z}), \ratioD{} (diesel \texttt{D}) và \ratioE{} (ethanol E85 \texttt{E}), với hệ số biến thiên không quá \ratioCvMax\%. Như Hình~\ref{fig:leak-eda}(a) minh họa, toàn bộ quan sát nằm thẳng hàng trên ba đường tuyến tính tách biệt; nếu đưa \texttt{FUELCONSUMPTION\_COMB} cùng tương tác nhiên liệu vào OLS thì mô hình đạt ngay $R^2 = \leakRtwo$ và RMSE $= \leakRmse$ g/km trên tập kiểm tra. Vì lượng phát thải \COtwo{} trong bộ dữ liệu thực chất được quy đổi từ mức tiêu thụ nhiên liệu đo sau thử nghiệm, cả bốn cột \texttt{FUELCONSUMPTION\_*} bắt buộc phải loại bỏ để bài toán phản ánh đúng dự đoán từ thông số thiết kế và không bị data leakage.
 
 \begin{figure}[htbp]
   \centering
   \input{figures/tikz/fig02-leakage-eda}
-  \caption{(a) Quan hệ gần như tất định giữa \COtwo{} và tiêu thụ nhiên liệu kết hợp theo loại nhiên liệu (rò rỉ mục tiêu). (b) \COtwo{} theo dung tích động cơ phân màu theo 5 nhóm thân xe, kèm đường hồi quy đơn M1.}
+  \caption{(a) Quan hệ gần như tất định giữa \COtwo{} và tiêu thụ nhiên liệu kết hợp theo loại nhiên liệu (target leakage). (b) \COtwo{} theo dung tích động cơ phân màu theo 5 nhóm thân xe, kèm đường hồi quy đơn M1.}
   \label{fig:leak-eda}
 \end{figure}
 
 Bên cạnh đó, bộ dữ liệu chứa \nPairs{} mẫu xe đa nhiên liệu (flex-fuel, trùng hãng, dòng xe, động cơ và hộp số) được chứng nhận hai lần trên cả xăng thường (\texttt{X}) và ethanol E85 (\texttt{E}). Nhóm giữ lại cả hai dòng vì loại nhiên liệu là thông số đầu vào cần đánh giá, đồng thời ghi nhận hạn chế vi phạm một phần giả thiết độc lập giữa các quan sát và tận dụng chính \nPairs{} cặp xe này để thực hiện kiểm định $t$ ghép cặp độc lập ở Mục~\ref{sec:simpson}.
 
 \subsubsection{Phân phối biến mục tiêu trước và sau phép biến đổi logarit}
+% TODO(review): thành viên đọc lại đoạn so sánh phân phối thang gốc và thang log, viết lại bằng lời của nhóm.
 Hình~\ref{fig:target-dist} đối chiếu phân phối thực nghiệm của biến mục tiêu trước và sau khi lấy logarit tự nhiên. Trên thang đo gốc (Hình~\ref{fig:target-dist}(a)), \texttt{CO2EMISSIONS} có phân phối lệch phải nhẹ (trung bình \coMean{} lớn hơn trung vị \coMedian{} g/km, hệ số bất đối xứng \coSkew{}) với một số mẫu xe dung tích lớn kéo dài đuôi phải tới \coMax{} g/km, dẫn đến kiểm định Jarque--Bera bác bỏ giả thiết chuẩn biên ($JB = \jbRaw$, $p \jbRawP$). Sau khi áp dụng phép biến đổi $\ln(\text{CO}_2)$ (Hình~\ref{fig:target-dist}(b)), phân phối co phần đuôi phải và trở nên cân đối rõ rệt quanh tâm (hệ số bất đối xứng giảm về \logSkew{}, đường KDE bám sát đường cong chuẩn lý thuyết với $JB = \jbLog$, $p = \jbLogP$ không bác bỏ giả thiết chuẩn ở mức $\alpha = 0{,}05$). Tuy nhiên, vì giả thiết phân phối chuẩn trong hồi quy tuyến tính cổ điển đặt lên phần dư có điều kiện $\varepsilon \mid X$ chứ không đặt lên phân phối biên của $y$, nhóm giữ nguyên thang đo gốc (g/km) cho chuỗi mô hình chính nhằm bảo toàn ý nghĩa vật lý trực tiếp của các hệ số $\beta_j$, đồng thời thiết kế riêng mô hình M4log (kèm hiệu chỉnh Duan smearing) để kiểm chứng thực nghiệm hiệu quả của phép biến đổi logarit.
 
 \begin{figure}[htbp]
