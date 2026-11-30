@@ -1,0 +1,41 @@
+% Fig 01: distribution of target variable CO2EMISSIONS before (raw g/km) and after ln transform.
+% Legends placed cleanly outside below each axis so no bars or curves are obscured.
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.75cm},
+  rpt, width=0.465\textwidth, height=5.3cm, ygrid]
+\nextgroupplot[title={(a) Trước biến đổi: thang gốc \texttt{CO2EMISSIONS}},
+  xlabel={Phát thải \COtwo{} (g/km)}, ylabel={Số xe ($n$)},
+  xmin=95, xmax=505, ymin=0, ymax=\pvTgtRawYmax,
+  legend style={at={(0.5,-0.25)}, anchor=north, legend columns=2, column sep=4pt}]
+  \addplot[ybar interval, area legend, fill=cblue!38, draw=cnavy!75, line width=0.35pt]
+    table[x=x, y=n] {\figdata{fig01-raw-hist}};
+  \addlegendentry{Histogram ($n=\nCars$)}
+  \addplot[cnavy, very thick] table[x=x, y=kde] {\figdata{fig01-raw-curve}};
+  \addlegendentry{Đường KDE}
+  \addplot[cterra, dashed, thick] table[x=x, y=norm] {\figdata{fig01-raw-curve}};
+  \addlegendentry{Chuẩn $\mathcal{N}(\hat\mu,\hat\sigma^2)$}
+  \addplot[ccrimson, thick, forget plot] coordinates {(\pvTgtRawMean,0) (\pvTgtRawMean,\pvTgtRawTop)};
+  \addplot[cteal!85!black, densely dotted, very thick]
+    coordinates {(\pvTgtRawMed,0) (\pvTgtRawMed,\pvTgtRawTop)};
+  \addlegendentry{TV \pvtTgtRawMed{} | TB \pvtTgtRawMean}
+  \node[infobox, anchor=north east] at (rel axis cs:0.97,0.97)
+    {Độ lệch $= \coSkew$\\ $JB = \jbRaw$ ($p$ \jbRawP)};
+\nextgroupplot[title={(b) Sau biến đổi: thang logarit $\ln(\text{CO}_2)$},
+  xlabel={$\ln(\text{\COtwo{}})$}, ylabel={Số xe ($n$)},
+  xmin=4.55, xmax=6.30, ymin=0, ymax=\pvTgtLogYmax,
+  legend style={at={(0.5,-0.25)}, anchor=north, legend columns=2, column sep=4pt}]
+  \addplot[ybar interval, area legend, fill=cteal!35, draw=cteal!80!black, line width=0.35pt]
+    table[x=x, y=n] {\figdata{fig01-log-hist}};
+  \addlegendentry{Histogram ($n=\nCars$)}
+  \addplot[cnavy, very thick] table[x=x, y=kde] {\figdata{fig01-log-curve}};
+  \addlegendentry{Đường KDE}
+  \addplot[cterra, dashed, thick] table[x=x, y=norm] {\figdata{fig01-log-curve}};
+  \addlegendentry{Chuẩn $\mathcal{N}(\hat\mu,\hat\sigma^2)$}
+  \addplot[ccrimson, thick, forget plot] coordinates {(\pvTgtLogMean,0) (\pvTgtLogMean,\pvTgtLogTop)};
+  \addplot[cteal!85!black, densely dotted, very thick]
+    coordinates {(\pvTgtLogMed,0) (\pvTgtLogMed,\pvTgtLogTop)};
+  \addlegendentry{TV \pvtTgtLogMed{} | TB \pvtTgtLogMean}
+  \node[infobox, anchor=north east] at (rel axis cs:0.97,0.97)
+    {Độ lệch $= \logSkew$\\ $JB = \jbLog$ ($p = \jbLogP$)};
+\end{groupplot}
+\end{tikzpicture}

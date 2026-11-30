@@ -1,12 +1,12 @@
 # CSC14005 — Lab 01: Linear Regression
 
-Ước tính lượng phát thải CO₂ (g/km) của xe hạng nhẹ từ thông số thiết kế bằng hồi quy tuyến tính, dưới lăng kính Frequentist và Bayesian. Đồ án môn Nhập môn học máy (CSC14005), Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM.
+Ước tính lượng phát thải CO₂ (g/km) của xe hạng nhẹ từ thông số thiết kế bằng hồi quy tuyến tính, theo cả hai trường phái Frequentist và Bayesian. Đồ án môn Nhập môn học máy (CSC14005), Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM.
 
 - Yêu cầu đề bài: [docs/requirements.md](docs/requirements.md)
 - Quyết định đã có và việc còn mở: [docs/decisions.md](docs/decisions.md)
 - Dữ liệu: [data/README.md](data/README.md)
 - Hướng dẫn cho AI agent và quy ước code: [AGENTS.md](AGENTS.md)
-- Moodboard của nhóm: [Mission LR-01](https://claude.ai/artifact/95knfAAW2ceeRQWnin9HKj)
+- Moodboard phân tích của nhóm: [artifact](https://claude.ai/artifact/95knfAAW2ceeRQWnin9HKj)
 - **Ứng dụng đang chạy: [CO₂ Studio](https://d1dts9wd5j3er9.cloudfront.net)**
 
 ## Tech stack
@@ -14,7 +14,7 @@
 | Phần | Công nghệ |
 |------|-----------|
 | Phân tích, mô hình, kiểm định | Python 3.12, pandas, scikit-learn, statsmodels, SciPy, pytest |
-| Ứng dụng web | React 19, TypeScript, Vite, three.js (RenderPixelatedPass), mẫu xe Kenney Car Kit (CC0) |
+| Ứng dụng web | React 19, TypeScript, Vite, three.js, mẫu xe Kenney Car Kit (CC0) |
 | Hạ tầng | Terraform, AWS S3 (riêng tư) + CloudFront (Origin Access Control, HTTPS) |
 | Báo cáo | LaTeX (pdfLaTeX qua latexmk, tiếng Việt bằng vntex) |
 | CI | GitHub Actions: pytest, build web, `terraform validate` |
@@ -46,7 +46,7 @@ pytest -q
 ## Sử dụng
 
 ```bash
-python -m linreg.train        # huấn luyện 9 mô hình, ghi models/metrics.csv và hệ số
+python -m linreg.train        # huấn luyện 9 mô hình, tạo models/ (không commit) với metrics.csv và hệ số
 python -m linreg.export_web   # xuất hệ số M3h, M8b cho ứng dụng web
 ```
 
@@ -65,7 +65,7 @@ print(partial_f_test(train, "M3", "M3h"))     # F từng phần cho mô hình l�
 
 ## Ứng dụng web: CO₂ Studio
 
-Xưởng xe 3D pixel (React + TypeScript + three.js) trong [`web/`](web/). Chọn thân xe, động cơ, nhiên liệu, hộp số và hybrid; mô hình M3h hoặc M8b tính CO₂ ngay trên trình duyệt, kèm khoảng tin cậy và khoảng dự đoán 95%, vị trí trong đội xe 2014 và phần đóng góp của từng yếu tố. Mẫu xe: [Kenney Car Kit](https://kenney.nl/assets/car-kit) (CC0).
+Ứng dụng xe 3D (React + TypeScript + three.js) trong [`web/`](web/). Chọn thân xe, động cơ, nhiên liệu, hộp số và hybrid; mô hình M3h hoặc M8b tính CO₂ ngay trên trình duyệt, kèm khoảng tin cậy và khoảng dự đoán 95%, vị trí trong đội xe 2014 và phần đóng góp của từng yếu tố. Mẫu xe: [Kenney Car Kit](https://kenney.nl/assets/car-kit) (CC0).
 
 ```bash
 cd web && npm install && npm run dev
@@ -103,20 +103,20 @@ Tên mô hình theo mục 09 của moodboard. Định nghĩa trong [`src/linreg/
 ## Cấu trúc thư mục
 
 ```
+├── report/              # báo cáo LaTeX (pdfLaTeX: cd report && latexmk main.tex)
+│   ├── main.tex
+│   ├── references.bib
+│   ├── sections/          # 8 chương báo cáo
+│   ├── figures/           # biểu đồ pgfplots (tikz/, data/) và ảnh báo cáo
+│   └── tables/            # bảng LaTeX và numbers.tex sinh tự động
 ├── analysis/              # analyze.py (bảng + macro số liệu), plot_data.py (dữ liệu pgfplots)
-├── web/                   # CO₂ Studio: React + TypeScript + three.js
-├── infra/                 # Terraform: S3 + CloudFront
-├── data/raw/              # FuelConsumptionCo2.csv (1.067 xe, 2014)
-├── docs/                  # đề bài, quyết định của nhóm
-├── figures/               # biểu đồ pgfplots (tikz/, data/) và ảnh báo cáo
-├── sections/              # 8 chương báo cáo LaTeX
-├── tables/                # bảng LaTeX và numbers.tex sinh tự động
-├── models/                # mô hình đã huấn luyện (không commit)
-├── notebooks/             # EDA và thí nghiệm
 ├── src/linreg/            # config, features, data, models, bayes, inference, evaluate, train
 ├── tests/                 # kiểm tra pipeline
-├── main.tex               # báo cáo (pdfLaTeX: latexmk main.tex, ≤ 20 trang)
-└── references.bib
+├── notebooks/             # EDA và thí nghiệm
+├── data/raw/              # FuelConsumptionCo2.csv (1.067 xe, 2014)
+├── docs/                  # đề bài, quyết định của nhóm
+├── web/                   # CO₂ Studio: React + TypeScript + three.js
+└── infra/                 # Terraform: S3 + CloudFront
 ```
 
 ## Làm việc nhóm với AI

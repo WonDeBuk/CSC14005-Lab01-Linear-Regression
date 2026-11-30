@@ -2,7 +2,7 @@
 % Legends cleanly outside below each panel.
 \begin{tikzpicture}
 \begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.8cm}, rpt, height=5.8cm]
-\nextgroupplot[title={(a) KTC (OLS, HC3) và KĐTin (M6)}, width=0.43\textwidth, xgrid,
+\nextgroupplot[title={(a) KTC (OLS, HC3) và CrI (M6)}, width=0.43\textwidth, xgrid,
   xlabel={Ước lượng hệ số (g/km)}, y dir=reverse, ymin=-0.6, ymax=9.6,
   ytick={0,...,9},
   yticklabels={Thân: Van \& đặc dụng, Thân: Bán tải, Thân: SUV, Dung tích (/L), Xăng cao cấp,
@@ -28,9 +28,9 @@
     table[x=est, y expr=\thisrow{pos}+0.2,
       x error plus expr=\thisrow{bhi}-\thisrow{est}, x error minus expr=\thisrow{est}-\thisrow{blo}]
     {\figdata{fig11-ci}};
-  \addlegendentry{KĐTin 95\% Bayes}
+  \addlegendentry{CrI 95\% Bayes}
   \addplot[only marks, mark=*, mark size=1.4pt, cink, forget plot] table[x=est, y=pos] {\figdata{fig11-ci}};
-\nextgroupplot[title={(b) Độ nhạy hậu nghiệm theo $\tau$}, width=0.39\textwidth, xmode=log,
+\nextgroupplot[title={(b) Độ nhạy posterior theo $\tau$}, width=0.39\textwidth, xmode=log,
   xlabel={Độ lệch chuẩn prior $\tau$ (đơn vị $\sigma$, thang log)},
   ylabel={Hệ số dung tích động cơ (g/km/L)},
   legend style={at={(0.5,-0.22)}, anchor=north, legend columns=1}]

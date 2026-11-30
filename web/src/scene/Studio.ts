@@ -1,12 +1,9 @@
-// The pixelated 3D workshop: one car rig (or a lineup of five) driven by the
+// The 3D scene: one car rig (or a lineup of five) driven by the
 // configuration and the model's prediction. Plain three.js, owned by <Viewport>.
 
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPixelatedPass } from 'three/addons/postprocessing/RenderPixelatedPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js'
 import type { Body, Config, Fuel } from '../model'
 import { fmt, signed } from '../model'
@@ -19,7 +16,7 @@ const MODEL_FILE: Record<Body, string> = {
   pickup: 'truck',
   van: 'van',
 }
-// Moodboard "Orbital Drift" palette: Nebula Cyan, Visor Gold, Ion, Solar.
+// Fuel colours: cyan, gold and orange match the CSS palette; violet is used only here.
 export const FUEL_COLOR: Record<Fuel, string> = { X: '#5CE1E6', Z: '#F2C14E', D: '#8C9CFF', E: '#FF8A3D' }
 
 const CAR_LENGTH = 4
@@ -239,9 +236,6 @@ export class Studio {
   private scene = new THREE.Scene()
   private camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100)
   private controls: OrbitControls
-  private composer: EffectComposer
-  private pixelPass: RenderPixelatedPass
-  private pixelSize = 4
   private templates = new Map<Body, THREE.Object3D>()
   private rig = new CarRig(true)
   private lineup: CarRig[] = BODIES.map(() => new CarRig(false))
@@ -281,8 +275,8 @@ export class Studio {
   constructor(container: HTMLElement, options: StudioOptions = {}) {
     this.container = container
     this.options = options
-    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
-    this.renderer.setPixelRatio(1)
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = THREE.PCFShadowMap
     container.appendChild(this.renderer.domElement)
@@ -299,14 +293,6 @@ export class Studio {
     this.controls.minDistance = 4
     this.controls.maxDistance = 24
     this.controls.maxPolarAngle = Math.PI * 0.47
-
-    this.composer = new EffectComposer(this.renderer)
-    this.pixelPass = new RenderPixelatedPass(this.pixelSize, this.scene, this.camera, {
-      normalEdgeStrength: 0.35,
-      depthEdgeStrength: 0.45,
-    })
-    this.composer.addPass(this.pixelPass)
-    this.composer.addPass(new OutputPass())
 
     this.buildStage()
     this.buildRing()
@@ -407,11 +393,6 @@ export class Studio {
     else this.moveCamera(new THREE.Vector3(7.5, 4.6, 8.5), new THREE.Vector3(0, 0.7, 0))
   }
 
-  setPixelSize(size: number) {
-    this.pixelSize = size
-    this.pixelPass.setPixelSize(Math.max(1, size))
-  }
-
   setXray(on: boolean) {
     this.xrayLocked = on
   }
@@ -438,8 +419,8 @@ export class Studio {
     this.moveCamera(position, target)
   }
 
-  /** Small pixel sprites of each body for the body picker (rendered at low resolution, shown scaled up). */
-  thumbnails(width = 72, height = 44): Partial<Record<Body, string>> {
+  /** Small renders of each body for the body picker. */
+  thumbnails(width = 144, height = 88): Partial<Record<Body, string>> {
     const out: Partial<Record<Body, string>> = {}
     const scene = new THREE.Scene()
     scene.add(new THREE.HemisphereLight('#ffffff', '#3a4a6a', 2.2))
@@ -733,7 +714,6 @@ export class Studio {
     if (!w || !h) return
     this.renderer.setSize(w, h)
     this.labels.setSize(w, h)
-    this.composer.setSize(w, h)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
   }
@@ -763,8 +743,7 @@ export class Studio {
 
     this.emitSmoke(dt)
     this.controls.update()
-    if (this.pixelSize > 1) this.composer.render()
-    else this.renderer.render(this.scene, this.camera)
+    this.renderer.render(this.scene, this.camera)
     this.labels.render(this.scene, this.camera)
   }
 }

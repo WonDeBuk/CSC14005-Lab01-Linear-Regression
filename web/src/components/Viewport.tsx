@@ -20,7 +20,6 @@ interface Props {
   change: Change | null
   mode: 'single' | 'lineup'
   xray: boolean
-  pixelSize: number
   follow: boolean
   autoRotate: boolean
   view: ViewRequest | null
@@ -85,18 +84,17 @@ export function Viewport(props: Props) {
   }, [state, props.view])
   useEffect(() => studio.current?.setMode(props.mode), [state, props.mode])
   useEffect(() => studio.current?.setXray(props.xray), [state, props.xray])
-  useEffect(() => studio.current?.setPixelSize(props.pixelSize), [state, props.pixelSize])
   useEffect(() => studio.current?.setFollow(props.follow), [state, props.follow])
   useEffect(() => studio.current?.setAutoRotate(props.autoRotate), [state, props.autoRotate])
 
   return (
-    <div className="viewport" role="img" aria-label="Xưởng xe 3D: mô hình xe thay đổi theo thông số">
+    <div className="viewport" role="img" aria-label="Mô hình xe 3D thay đổi theo thông số">
       <div ref={host} className="viewport-canvas" />
       {state === 'loading' && <p className="viewport-note mono">Đang nạp mẫu xe…</p>}
       {state === 'error' && <p className="viewport-note">Không nạp được mẫu xe. Tải lại trang để thử lại.</p>}
       {state === 'nogl' && (
         <p className="viewport-note">
-          Trình duyệt này không bật WebGL nên không vẽ được xưởng 3D. Mọi con số vẫn tính đúng; bật tăng tốc phần cứng để xem
+          Trình duyệt này không bật WebGL nên không vẽ được cảnh 3D. Mọi con số vẫn tính đúng; bật tăng tốc phần cứng để xem
           mô hình xe.
         </p>
       )}
