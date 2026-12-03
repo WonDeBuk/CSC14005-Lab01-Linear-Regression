@@ -45,7 +45,7 @@ from statsmodels.stats.stattools import jarque_bera
 from linreg import config
 from linreg.bayes import NIGRegression
 from linreg.data import load_dataset, load_frame
-from linreg.evaluate import cv_rmse_folds, nadeau_bengio_test
+from linreg.evaluate import coverage_by_quartile, cv_rmse_folds, holm_adjust, nadeau_bengio_test
 from linreg.features import BODY_GROUPS, BODY_LABELS, FUEL_LABELS, TRANS_LABELS
 from linreg.inference import fit_ols, partial_f_test
 from linreg.models import MODELS, build_model
@@ -120,6 +120,9 @@ vc_counts = raw["VEHICLECLASS"].value_counts()
 macro("nSparseClasses", str(int((vc_counts < 15).sum())))
 macro("minClassCount", str(int(vc_counts.min())))
 macro("maxClassCount", str(int(vc_counts.max())))
+for cls, key in [("COMPACT", "nCompact"), ("MINIVAN", "nMinivan"),
+                 ("PICKUP TRUCK - SMALL", "nPickupSmall"), ("SPECIAL PURPOSE VEHICLE", "nSpecialPurpose")]:
+    macro(key, str(int(vc_counts[cls])))
 macro("coMean", vn(y.mean(), 1))
 macro("coMedian", vn(y.median(), 0))
 macro("coSd", vn(y.std(ddof=1), 1))
@@ -392,6 +395,10 @@ for a, b, _ in nb_pairs:
     r["wilcoxon_p"] = float(w_p)
     nb[f"{a} vs {b}"] = r
 
+# Holm adjustment over the family of CV comparisons above (FWER <= alpha)
+for key, p_holm in zip(nb, holm_adjust([v["p"] for v in nb.values()])):
+    nb[key]["p_holm"] = float(p_holm)
+
 merged_test_rows = []
 for new_m, base_m, label in nb_pairs:
     ft = ftest_map.get((base_m, new_m))
@@ -399,17 +406,22 @@ for new_m, base_m, label in nb_pairs:
     v = nb[f"{new_m} vs {base_m}"]
     merged_test_rows.append(
         f"{base_m} $\\to$ {new_m} & {tex_text(label)} & {f_cell} & "
-        f"{vn(v['mean_diff'], 2)} & {pval(v['p'])} & {pval(v['wilcoxon_p'])} \\\\"
+        f"{vn(v['mean_diff'], 2)} & {pval(v['p'])} & {pval(v['p_holm'])} & {pval(v['wilcoxon_p'])} \\\\"
     )
 (TABLES / "model-tests.tex").write_text(
-    "\\begin{tabular}{@{}l >{\\raggedright\\arraybackslash}p{4.3cm} r r r r@{}}\n\\toprule\n"
-    "Cặp mô hình & Thay đổi & $F$ ($p$) & $\\overline{\\Delta\\text{RMSE}}$ & $p$ (NB) & $p$ (Wilcox.) \\\\\n\\midrule\n"
+    "\\begin{tabular}{@{}l >{\\raggedright\\arraybackslash}p{3.9cm} r r r r r@{}}\n\\toprule\n"
+    "Cặp mô hình & Thay đổi & $F$ ($p$) & $\\overline{\\Delta\\text{RMSE}}$ & $p$ (NB) & $p$ (NB, Holm) & $p$ (Wilcox.) \\\\\n\\midrule\n"
     + "\n".join(merged_test_rows)
     + "\n\\bottomrule\n\\end{tabular}\n"
 )
 macro("nbThreeTwoP", pval(nb["M3 vs M2"]["p"]))
 macro("nbThreeTwoDiff", vn(nb["M3 vs M2"]["mean_diff"], 2))
 macro("nbHybridP", pval(nb["M3h vs M3"]["p"]))
+macro("nbHybridPHolm", pval(nb["M3h vs M3"]["p_holm"]))
+macro("nbThreeTwoPHolm", pval(nb["M3 vs M2"]["p_holm"]))
+macro("nbInterPHolm", pval(nb["M8b vs M3h"]["p_holm"]))
+macro("nbFamilySize", str(len(nb)))
+macro("nbNSigHolm", str(sum(v["p_holm"] < config.ALPHA for v in nb.values())))
 macro("nbHybridDiff", vn(nb["M3h vs M3"]["mean_diff"], 2))
 macro("nbInterP", pval(nb["M8b vs M3h"]["p"]))
 macro("nbInterWilcoxP", pval(nb["M8b vs M3h"]["wilcoxon_p"]))
@@ -656,20 +668,13 @@ for tag, make_q, model_q in [
 
 # Prediction interval 95% coverage on test set
 pi = ols.get_prediction(Xh_te).conf_int(obs=True, alpha=0.05)
-inside = (yh_te >= pi[:, 0]) & (yh_te <= pi[:, 1])
-macro("piCover", vn(inside.mean() * 100, 1))
+inside, qs, cover_all, cover_q = coverage_by_quartile(yh_te, pi[:, 0], pi[:, 1])
+macro("piCover", vn(cover_all * 100, 1))
 macro("piInCount", str(int(inside.sum())))
-qs = np.quantile(yh_te, [0.25, 0.5, 0.75])
 macro("piQThreeTest", vn(qs[2], 0))
-q_masks = [
-    yh_te < qs[0],
-    (yh_te >= qs[0]) & (yh_te < qs[1]),
-    (yh_te >= qs[1]) & (yh_te < qs[2]),
-    yh_te >= qs[2],
-]
-for qi, mask in enumerate(q_masks, 1):
-    macro(f"piCoverQ{['One', 'Two', 'Three', 'Four'][qi - 1]}", vn(inside[mask].mean() * 100, 1))
-macro("piCoverTop", vn(inside[q_masks[3]].mean() * 100, 1))
+for name, c in zip(["One", "Two", "Three", "Four"], cover_q):
+    macro(f"piCoverQ{name}", vn(c * 100, 1))
+macro("piCoverTop", vn(cover_q[3] * 100, 1))
 
 # =========================================================================
 # 6. E85 & Simpson's Paradox + Bayesian Prior Sensitivity

@@ -72,10 +72,10 @@ Bảng~\ref{tab:q-summary} tổng hợp hệ thống các giả thuyết thống
     \midrule
     Liên hệ tuyến tính của dung tích động cơ với \COtwo{} & $t$ (M1), HC3 (M3h) & $t = \tOne$; $\hat\beta = \bEngine{}$ & Bác bỏ $H_0$; độ dốc giảm từ \slopeOne{} xuống \bEngine{} khi kiểm soát biến khác \\
     Thông tin bổ sung của số xi-lanh ngoài dung tích & $F$ (M1$\to$M2) & $F = \FMOneMTwo$, $p \PMOneMTwo$ & Bác bỏ $H_0$; cộng tuyến cao (VIF \vifEngine{} và \vifCyl{}) \\
-    Đóng góp đồng thời của nhiên liệu, thân xe và hộp số & $F$ (M2$\to$M3), NB & $F = \FMTwoMThree$, $p \nbThreeTwoP$ & Bác bỏ $H_0$; mức giảm RMSE lớn nhất toàn chuỗi \\
-    Chênh lệch \COtwo{} gắn với hệ truyền động hybrid & $t$ HC3, $F$, NB & $\hat\beta = \bHybrid{}$, $F = \FMThreeMThreeh$ & Bác bỏ $H_0$; thấp hơn \bHybridAbs{} g/km, có ý nghĩa trên CV ($p = \nbHybridP$) \\
+    Đóng góp đồng thời của nhiên liệu, thân xe và hộp số & $F$ (M2$\to$M3), NB & $F = \FMTwoMThree$, $p \nbThreeTwoP$ & Bác bỏ $H_0$ (kể cả sau Holm); mức giảm RMSE lớn nhất toàn chuỗi \\
+    Chênh lệch \COtwo{} gắn với hệ truyền động hybrid & $t$ HC3, $F$, NB & $\hat\beta = \bHybrid{}$, $F = \FMThreeMThreeh$ & Bác bỏ $H_0$; thấp hơn \bHybridAbs{} g/km; trên CV $p_{\text{NB}} = \nbHybridP$, sau Holm $\nbHybridPHolm$ \\
     Số hạng bậc hai dung tích và tương tác nhiên liệu & $F$ (M3$\to$M4) & $F = \FMThreeMFour$, $p = \PMThreeMFour$ & Không bác bỏ $H_0$; không đưa vào mô hình chuẩn \\
-    Khác biệt độ dốc dung tích theo từng phân khúc xe & $F$ (M3h$\to$M8b), NB & $F = \FMThreehMEightb$; $p_{\text{NB}} = \nbInterP$ & Bác bỏ theo $F$ ($p$ lạc quan); chưa đủ ý nghĩa theo NB \\
+    Khác biệt độ dốc dung tích theo từng phân khúc xe & $F$ (M3h$\to$M8b), NB & $F = \FMThreehMEightb$; $p_{\text{NB}} = \nbInterP$ & Bác bỏ theo $F$ ($p$ lạc quan); chưa đủ ý nghĩa theo NB (Holm: \nbInterPHolm) \\
     Liên hệ của số cấp số và hộp số vô cấp CVT & $t$ HC3 (M3h) & $\hat\beta_{\text{cấp}} = \bGears{}$; $\hat\beta_{\text{AV}} = \bCvt{}$ & Bác bỏ cho số cấp và CVT ($p = \pCvt$); AM, AS, M chưa rõ khác biệt \\
     Đồng nhất phương sai, tính chuẩn và độ phủ KDĐ & BP, JB, test PI & $LM = \bpLM$; Q4 phủ \piCoverQFour\% & Bác bỏ đồng nhất phương sai và chuẩn; cần HC3/bootstrap \\
     Khác biệt trung bình thô \COtwo{} giữa các nhiên liệu & ANOVA 1 yếu tố & $F = \anovaF$, $p \anovaP$ & Bác bỏ $H_0$; trung bình thô E85 cao nhất (\meanE{} g/km) \\

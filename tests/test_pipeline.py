@@ -54,3 +54,17 @@ def test_inference():
     f = partial_f_test(train, "M3", "M4").iloc[1]
     assert f["F"] == pytest.approx(1.411, abs=0.001)
 
+
+
+def test_holm_and_coverage_helpers():
+    import numpy as np
+    from statsmodels.stats.multitest import multipletests
+
+    from linreg.evaluate import coverage_by_quartile, holm_adjust
+
+    p = np.array([0.033, 0.0001, 0.9, 0.136, 0.086])
+    assert np.allclose(holm_adjust(p), multipletests(p, method="holm")[1])
+
+    y = np.arange(1.0, 9.0)                      # quartile bins of 2 values each
+    inside, qs, overall, per_q = coverage_by_quartile(y, y - 1, np.where(y > 6, 0, y + 1))
+    assert overall == 0.75 and per_q == [1.0, 1.0, 1.0, 0.0]

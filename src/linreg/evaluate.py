@@ -44,6 +44,33 @@ def nadeau_bengio_test(rmse_a: np.ndarray, rmse_b: np.ndarray, n_train: int) -> 
     return {"mean_diff": float(diff.mean()), "t": float(t), "p": float(2 * stats.t.sf(abs(t), k - 1))}
 
 
+def holm_adjust(pvalues) -> np.ndarray:
+    """Holm step-down adjustment: controls the family-wise error rate at alpha.
+
+    Valid under any dependence between the tests (the CV comparisons share folds).
+    """
+    p = np.asarray(pvalues, dtype=float)
+    order = np.argsort(p)
+    m = len(p)
+    adjusted = np.maximum.accumulate((m - np.arange(m)) * p[order])
+    out = np.empty(m)
+    out[order] = np.minimum(adjusted, 1.0)
+    return out
+
+
+def coverage_by_quartile(y_true, lower, upper):
+    """Share of y_true inside [lower, upper], overall and by quartile of y_true.
+
+    Quartile bins are half-open: [min, Q1), [Q1, Q2), [Q2, Q3), [Q3, max].
+    Returns (inside mask, quartile cut points, overall coverage, coverage per quartile).
+    """
+    y = np.asarray(y_true, dtype=float)
+    inside = (y >= np.asarray(lower)) & (y <= np.asarray(upper))
+    qs = np.quantile(y, [0.25, 0.5, 0.75])
+    masks = [y < qs[0], (y >= qs[0]) & (y < qs[1]), (y >= qs[1]) & (y < qs[2]), y >= qs[2]]
+    return inside, qs, float(inside.mean()), [float(inside[m].mean()) for m in masks]
+
+
 def coefficients(model) -> pd.DataFrame:
     """Coefficients in g/km per original unit (standardized models are mapped back)."""
     names = model.named_steps["prep"].get_feature_names_out()
