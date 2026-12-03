@@ -8,7 +8,7 @@ Tổng hợp từ moodboard phân tích của nhóm ([artifact](https://claude.a
 |--------|-----------|---------------|
 | Dataset | CO₂ Canada 2014, 1.067 xe (chọn từ 12 bộ đã khảo sát) | 02–04, 07 |
 | Mục tiêu | Ước tính CO₂ (g/km) chỉ từ thông số thiết kế; cực tiểu RMSE ngoài mẫu mà vẫn diễn giải được; trả lời có kiểm định "quyết định thiết kế nào đổi thành bao nhiêu gam CO₂" | 07 |
-| Loại cột | `MODELYEAR` (hằng), `FUELCONSUMPTION_*` (rò rỉ: CO₂/COMB = 23 xăng, 27 diesel, 16 E85) | 08 P1–P2 |
+| Loại cột | `MODELYEAR` (hằng), `FUELCONSUMPTION_*` (data leakage: CO₂/COMB = 23 xăng, 27 diesel, 16 E85) | 08 P1–P2 |
 | Xe flex-fuel | Giữ cả hai dòng của 78 cặp xe; dùng làm kiểm định t ghép cặp cho E85; ghi hạn chế về tính độc lập | 08 P3 |
 | Biến mục tiêu | Giữ CO₂ gốc (log không cải thiện, xem M4log) | 08 P4, 09 |
 | Nhóm thân xe | 5 nhóm, tham chiếu Xe nhỏ | 08 P5 |
@@ -28,7 +28,7 @@ Tổng hợp từ moodboard phân tích của nhóm ([artifact](https://claude.a
 
 - [ ] **Mô hình cuối: M3h hay M8b.** M8b có RMSE test 22,6 và BIC thấp nhất nhưng các tương tác được tìm trên chính tập train (p = 0,048 so với M3h cờ cũ, lạc quan). Ứng dụng web mặc định M8b và cho chọn M3h (`WEB_MODELS` trong `src/linreg/export_web.py`); moodboard mục 14 vẫn chạy M3h cờ cũ.
 - [ ] **Phân công 5 kênh mô hình** (mục 06 và bảng phân công mục 16): M1, M2, M3 (gồm M3h, M4, M4log), Ridge (M5), Bayesian (M6). Điền vào cột "Mô hình phụ trách" trong `README.md`.
-- [ ] **Khoảng dự đoán 95% quá hẹp ở nhóm xe thải nhiều** (phủ 93,9% tập test nói chung, chỉ 87% ở nhóm cao nhất). Ứng dụng web tính khoảng dự đoán OLS đầy đủ (σ̂·√(1 + h)) nhưng vẫn giả định phương sai không đổi, nên vẫn hẹp ở nhóm này.
+- [ ] **Khoảng dự đoán 95% quá hẹp ở nhóm xe thải nhiều** (phủ 93,9% tập test nói chung, chỉ 85,5% ở nhóm cao nhất). Ứng dụng web tính khoảng dự đoán OLS đầy đủ (σ̂·√(1 + h)) nhưng vẫn giả định phương sai không đổi, nên vẫn hẹp ở nhóm này.
 - [ ] **Mức Bayesian thầy mong đợi.** Đề Lab 01 không nhắc Bayesian; cần xác nhận với thầy.
-- [x] **Chuyển phần còn lại của moodboard thành code:** đã cài đặt trong `analysis/analyze.py` và `analysis/plot_data.py` (kiểm định ghép cặp 78 xe flex-fuel, pairs bootstrap B=2.000, đường cong học, bias–variance B=200, độ bền tỉ lệ chia và nhiễu Gaussian, bảng 10 câu hỏi kiểm định Q1–Q10).
+- [x] **Chuyển phần còn lại của moodboard thành code:** đã cài đặt trong `analysis/analyze.py` và `analysis/plot_data.py` (kiểm định ghép cặp 78 xe flex-fuel, pairs bootstrap B=2.000, learning curve, bias–variance B=200, độ bền tỉ lệ chia và nhiễu Gaussian, bảng 10 câu hỏi kiểm định Q1–Q10).
 - [ ] **Video demo** quay trên [bản đang chạy](https://d1dts9wd5j3er9.cloudfront.net).

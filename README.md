@@ -86,7 +86,7 @@ State của Terraform nằm cục bộ trong `infra/` (không commit). Chỉ ng�
 
 ## Mô hình
 
-Tên mô hình theo mục 09 của moodboard. Định nghĩa trong [`src/linreg/models.py`](src/linreg/models.py); mọi mô hình tuyến tính theo tham số. M7 (rò rỉ qua mức tiêu thụ nhiên liệu) bị loại có chủ đích. Kết quả từ `python -m linreg.train` (chia 854/213 bằng `default_rng(42)`, CV 10-fold trên tập train) khớp từng số với moodboard; `pytest` khoá các số này.
+Tên mô hình theo mục 09 của moodboard. Định nghĩa trong [`src/linreg/models.py`](src/linreg/models.py); mọi mô hình tuyến tính theo tham số. M7 (data leakage qua mức tiêu thụ nhiên liệu) bị loại có chủ đích. Kết quả từ `python -m linreg.train` (chia 854/213 bằng `default_rng(42)`, CV 10-fold trên tập train) khớp từng số với moodboard; `pytest` khoá các số này.
 
 | Mã | Mô hình | Số tham số | RMSE CV (g/km) | RMSE test (g/km) | R² test |
 |----|---------|-----------:|---------------:|-----------------:|--------:|

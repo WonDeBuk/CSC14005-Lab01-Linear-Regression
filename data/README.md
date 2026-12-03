@@ -23,7 +23,7 @@ File đã được commit tại `data/raw/FuelConsumptionCo2.csv` để link d�
 | `CYLINDERS` | Số xi-lanh | Có |
 | `TRANSMISSION` | Ví dụ `AS6` → `TRANS_TYPE` = AS, `GEARS` = 6. 46 xe `AV` (vô cấp) không ghi số cấp → `GEARS` = 0, `NOGEAR` = 1 | Có, qua `TRANS_TYPE`, `GEARS`, `NOGEAR` |
 | `FUELTYPE` | X xăng thường, Z xăng cao cấp, D diesel, E ethanol E85 | Có |
-| `FUELCONSUMPTION_*` (4 cột) | Mức tiêu thụ nhiên liệu | **Không: rò rỉ dữ liệu.** CO₂ được quy đổi trực tiếp từ mức tiêu thụ theo tỉ lệ cố định cho từng loại nhiên liệu |
+| `FUELCONSUMPTION_*` (4 cột) | Mức tiêu thụ nhiên liệu | **Không: data leakage.** CO₂ được quy đổi trực tiếp từ mức tiêu thụ theo tỉ lệ cố định cho từng loại nhiên liệu |
 | `CO2EMISSIONS` | Phát thải CO₂ (g/km) | Biến mục tiêu |
 
 Các bước xử lý theo mục 08 (P1–P9) của moodboard. Chia dữ liệu: `np.random.default_rng(42).permutation`, 854 dòng đầu là train, 213 dòng sau là test.
