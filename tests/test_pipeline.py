@@ -1,7 +1,7 @@
 """End-to-end checks on the committed CO2 dataset.
 
-Expected numbers come from the team moodboard (sections 09, 10 and 12), so a
-change that breaks reproducibility of the moodboard fails here.
+Expected numbers are the reference results reported in report/tables/models.tex,
+so a change that breaks reproducibility of the report fails here.
 """
 
 import pandas as pd
@@ -33,7 +33,7 @@ def metrics(tmp_path_factory):
     [("M1", 33.02, 30.16), ("M3", 25.29, 23.80), ("M3h", 24.08, 22.56), ("M4", 25.43, 23.80),
      ("M4log", 25.37, 23.76), ("M5", 25.38, 23.80), ("M8b", 22.61, 21.61)],
 )
-def test_reproduces_moodboard(metrics, name, test_rmse, cv_rmse):
+def test_reproduces_reference_results(metrics, name, test_rmse, cv_rmse):
     assert metrics.loc[name, "RMSE"] == pytest.approx(test_rmse, abs=0.01)
     assert metrics.loc[name, "CV_RMSE_mean"] == pytest.approx(cv_rmse, abs=0.01)
 

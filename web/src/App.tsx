@@ -123,7 +123,7 @@ function Dashboard({ bundle }: { bundle: ModelBundle }) {
         <nav aria-label="Liên kết" className="topnav mono">
           <a href={REPO}>Mã nguồn</a>
           <a href={`${REPO}/blob/main/data/README.md`}>Dữ liệu</a>
-          <a href={`${REPO}/blob/main/docs/decisions.md`}>Quyết định</a>
+          <a href={`${REPO}/blob/main/report/main.tex`}>Báo cáo</a>
         </nav>
       </header>
 

@@ -1,5 +1,5 @@
 % Shared pgfplots style for every report chart (figures/tikz/fig*.tex).
-% Data comes from figures/data/, written by analysis/plot_data.py.
+% Data comes from figures/data/, written by scripts/plot_data.py.
 \usepackage{pgfplots}
 \usepackage{pgfplotstable}
 \pgfplotsset{compat=1.18}
@@ -61,7 +61,7 @@
 \colorlet{cfuel-E}{cterra}
 
 % \preparedbox{<table macro>}{<row>}{<plot options>}: one boxplot from a row
-% with columns lw, lq, med, uq, uw (see box_stats in analysis/plot_data.py).
+% with columns lw, lq, med, uq, uw (see box_stats in scripts/plot_data.py).
 \newcommand{\preparedbox}[3]{%
   \pgfplotstablegetelem{#2}{lw}\of#1\let\bxlw\pgfplotsretval
   \pgfplotstablegetelem{#2}{lq}\of#1\let\bxlq\pgfplotsretval

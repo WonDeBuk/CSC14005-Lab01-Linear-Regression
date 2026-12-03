@@ -1,4 +1,4 @@
-"""Derived design features for the CO2 dataset (moodboard section 08, steps P5-P8)."""
+"""Derived design features for the CO2 dataset (preprocessing steps P5-P8)."""
 
 import pandas as pd
 
@@ -41,7 +41,7 @@ INPUT_BINARY = ["HYBRID"]
 
 
 def is_hybrid(make: pd.Series, model: pd.Series) -> pd.Series:
-    """P8 with the section 12.8 fix: 'HYBRID' in the name misses Lexus '...h', Prius and CR-Z."""
+    """P8 with the corrected rule: 'HYBRID' in the name misses Lexus '...h', Prius and CR-Z."""
     upper = model.str.upper()
     return (
         upper.str.contains("HYBRID")
@@ -70,6 +70,6 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     df["TRANS_TYPE"] = df["TRANSMISSION"].str.extract(r"^([A-Z]+)", expand=False)
     df["GEARS"] = pd.to_numeric(df["TRANSMISSION"].str.extract(r"(\d+)$", expand=False)).fillna(0)
     df["HYBRID"] = is_hybrid(df["MAKE"], df["MODEL"]).astype(int)
-    # Original flag from section 09 (24 cars), kept to reproduce M3h before the fix.
+    # Original name-only flag (24 cars), kept to reproduce M3h before the fix.
     df["HYBRID_NAME"] = df["MODEL"].str.upper().str.contains("HYBRID").astype(int)
     return add_derived(df)
