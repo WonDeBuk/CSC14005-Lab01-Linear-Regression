@@ -18,9 +18,9 @@ Tổng hợp từ moodboard phân tích của nhóm ([artifact](https://claude.a
 | Chia dữ liệu | `default_rng(42).permutation`, train 854, test 213; chọn mô hình bằng CV, mở test một lần | 08 P9 |
 | Tên mô hình | Theo mục 09 (M1–M7), mục 16 cũng đề xuất dùng bộ này | 09, 16 |
 | Phương sai thay đổi | Breusch–Pagan bác bỏ; dùng SE HC3 và bootstrap; WLS và log không sửa được | 09, 12 |
-| So sánh CV | t-test hiệu chỉnh Nadeau–Bengio | 10.2 |
+| So sánh CV | t-test hiệu chỉnh Nadeau–Bengio; hiệu chỉnh Holm trên họ 7 so sánh (thêm ngày 03/12/2026: sau Holm chỉ M2→M3 còn có ý nghĩa, M3h so với M3 từ p = 0,033 thành 0,198) | 10.2 |
 | Mô hình phi tuyến | Gaussian Process chỉ là mốc trần, không tính vào số mô hình | 12 |
-| Khung báo cáo | 8 chương (`report/sections/01–08`), 24 trang PDF (mục tiêu 20–30 trang theo yêu cầu cập nhật); đủ biểu đồ trước/sau P2, P5 (`VEHICLECLASS` 16→5), P6 (`TRANSMISSION`), P8 (hybrid), toàn bộ biểu đồ dùng pgfplots (`report/figures/tikz/`) với legend ngoài vùng dữ liệu, số liệu nạp tự động từ `report/tables/numbers.tex` | 16 |
+| Khung báo cáo | 8 chương (`report/sections/01–08`), 25 trang PDF (mục tiêu 20–30 trang theo yêu cầu cập nhật); đủ biểu đồ trước/sau P2, P5 (`VEHICLECLASS` 16→5), P6 (`TRANSMISSION`), P8 (hybrid), toàn bộ biểu đồ dùng pgfplots (`report/figures/tikz/`) với legend ngoài vùng dữ liệu, số liệu nạp tự động từ `report/tables/numbers.tex` | 16 |
 | Ứng dụng | CO₂ Studio (React + three.js, mô hình xe 3D hiển thị thường, đã bỏ hiệu ứng pixel), mô hình chạy trên trình duyệt; bỏ bản Streamlit. Giao diện theo moodboard của nhóm (nền tối, panel thông số, Space Grotesk, Be Vietnam Pro, JetBrains Mono) | 01, 14 |
 | Hosting | S3 + CloudFront, viết bằng Terraform; không dùng EC2 hay Lambda vì không có phần máy chủ | — |
 

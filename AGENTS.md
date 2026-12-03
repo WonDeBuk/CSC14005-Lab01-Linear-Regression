@@ -9,7 +9,7 @@ File này dành cho mọi AI coding agent (Claude Code, Codex, Copilot, Cursor, 
 - **Bài toán:** ước tính lượng phát thải CO₂ (g/km) của xe hạng nhẹ chỉ từ thông số thiết kế (động cơ, xi-lanh, nhiên liệu, nhóm thân xe, hộp số, hybrid), tức những thứ có trước khi xe chạy thử.
 - **Mục tiêu:** cực tiểu RMSE ngoài mẫu (CV 10-fold) mà mô hình vẫn diễn giải được, và trả lời có kiểm định câu hỏi "quyết định thiết kế nào đổi thành bao nhiêu gam CO₂".
 - **Dữ liệu:** Fuel Consumption Ratings 2014, Canada, 1.067 xe. Chi tiết: [data/README.md](data/README.md).
-- **Hai trường phái thống kê:** thầy yêu cầu trình bày Linear Regression dưới cả hai trường phái **Frequentist** (OLS, kiểm định t/F, khoảng tin cậy) và **Bayesian** (prior, posterior, khoảng đáng tin). Báo cáo phải **đặt và kiểm định câu hỏi thống kê**, không chỉ xây mô hình rồi so điểm. Tài liệu chính: sách "Phân tích dữ liệu" (book-stat) của thầy Lên, chương 5–8, 10; khoá [PSU STAT 501](https://online.stat.psu.edu/stat501/).
+- **Hai trường phái thống kê:** thầy yêu cầu trình bày Linear Regression dưới cả hai trường phái **Frequentist** (OLS, kiểm định t/F, khoảng tin cậy) và **Bayesian** (prior, posterior, credible interval). Báo cáo phải **đặt và kiểm định câu hỏi thống kê**, không chỉ xây mô hình rồi so điểm. Tài liệu chính: sách "Phân tích dữ liệu" (book-stat) của thầy Lên, chương 5–8, 10; khoá [PSU STAT 501](https://online.stat.psu.edu/stat501/).
 - **Moodboard (nguồn phân tích gốc):** [artifact](https://claude.ai/artifact/95knfAAW2ceeRQWnin9HKj). Repo tái hiện đúng từng số của moodboard; `tests/test_pipeline.py` khoá các số này. Thay đổi làm lệch số phải được ghi lý do.
 - **Đề bài:** [docs/requirements.md](docs/requirements.md). **Các quyết định đã có và việc còn mở:** [docs/decisions.md](docs/decisions.md).
 
@@ -22,8 +22,8 @@ File này dành cho mọi AI coding agent (Claude Code, Codex, Copilot, Cursor, 
 5. **Mọi mô hình tuyến tính theo tham số.** Mô hình phi tuyến (Kernel Ridge, Gaussian Process, …) chỉ được dùng làm mốc so sánh, không tính vào "số mô hình ≥ số thành viên".
 6. **Mỗi bước xử lý và mỗi thí nghiệm trả lời What / Why / How:** điều gì đang xảy ra với dữ liệu, tại sao, xử lý bằng kiến thức nào. Kèm biểu đồ trước/sau.
 7. **Kiểm định và diễn giải đúng cách:**
-   - Phần dư có phương sai thay đổi (Breusch–Pagan p < 10⁻¹⁴): dùng sai số chuẩn **HC3** hoặc bootstrap cho kiểm định hệ số.
-   - So sánh mô hình trên các fold CV: dùng t-test hiệu chỉnh **Nadeau–Bengio**, không dùng t ghép cặp thường.
+   - Phần dư có phương sai thay đổi (Breusch–Pagan trên M3h, tập train: p ≈ 2·10⁻¹²): dùng sai số chuẩn **HC3** hoặc bootstrap cho kiểm định hệ số.
+   - So sánh mô hình trên các fold CV: dùng t-test hiệu chỉnh **Nadeau–Bengio**, không dùng t ghép cặp thường, và hiệu chỉnh **Holm** trên cả họ so sánh (`linreg.evaluate.holm_adjust`). Báo cáo cả p trước và sau hiệu chỉnh; không có ý nghĩa sau Holm không có nghĩa là không có khác biệt.
    - Tương tác hay biến tìm bằng chọn biến trên tập train: ghi rõ p-value bị lạc quan.
    - Không xoá các xe có phần dư lớn: chúng là xe thật (Bentley, Audi R8, …), không phải lỗi nhập liệu.
    - Dùng ngôn ngữ liên hệ thống kê ("gắn với mức thấp hơn / cao hơn khi giữ các biến khác cố định"), tránh khẳng định nhân quả ("làm giảm / làm tăng").
@@ -41,11 +41,11 @@ File này dành cho mọi AI coding agent (Claude Code, Codex, Copilot, Cursor, 
 | `src/linreg/features.py` | Các bước P5–P8: nhóm thân xe, hộp số, cờ hybrid, biến tương tác |
 | `src/linreg/data.py` | Đọc CSV, thêm đặc trưng, chia train/test |
 | `src/linreg/models.py` | `MODELS`: M1–M6, M8b, đặt tên theo mục 09 của moodboard |
-| `src/linreg/bayes.py` | Hồi quy Bayesian liên hợp Normal-Inverse-Gamma (M6): khoảng đáng tin, khoảng dự đoán |
+| `src/linreg/bayes.py` | Hồi quy Bayesian liên hợp Normal-Inverse-Gamma (M6): credible interval, khoảng dự đoán |
 | `src/linreg/inference.py` | OLS statsmodels (HC3), F từng phần, Breusch–Pagan, Jarque–Bera |
-| `src/linreg/evaluate.py` | MAE, MSE, RMSE, R², CV, t-test Nadeau–Bengio, bảng hệ số |
+| `src/linreg/evaluate.py` | MAE, MSE, RMSE, R², CV, t-test Nadeau–Bengio, hiệu chỉnh Holm, độ phủ khoảng dự đoán theo tứ phân vị, bảng hệ số |
 | `src/linreg/train.py` | Huấn luyện tất cả, ghi `models/` |
-| `src/linreg/export_web.py` | Xuất hệ số M3h, M8b, (XᵀX)⁻¹ và σ² ra `web/public/model.json` |
+| `src/linreg/export_web.py` | Xuất hệ số M3h, M8b, (XᵀX)⁻¹, σ² và số xe train ra `web/public/model.json` |
 | `web/` | CO₂ Studio: React + TypeScript + three.js; `src/model.ts` tính dự đoán và khoảng, `src/scene/Studio.ts` là cảnh 3D |
 | `infra/` | Terraform: S3 riêng tư + CloudFront (OAC), upload `web/dist` |
 | `notebooks/` | EDA và thí nghiệm, đánh số `01_eda.ipynb`, `02_…` |
