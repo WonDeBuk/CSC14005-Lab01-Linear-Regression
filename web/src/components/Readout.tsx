@@ -1,6 +1,18 @@
 import type { CSSProperties } from 'react'
 import type { ExportedModel, ModelName, Prediction } from '../model'
-import { FACTOR_LABELS, fmt, signed } from '../model'
+import { lazy, Suspense } from 'react'
+import { FACTOR_LABELS, fmt, signed, texNum } from '../model'
+
+const TexSvg = lazy(() => import('./Tex'))
+
+/** MathJax formula; shows the raw TeX source until the MathJax chunk has loaded. */
+function Tex({ children, display = false }: { children: string; display?: boolean }) {
+  return (
+    <Suspense fallback={<code className={display ? 'tex tex-display' : 'tex'}>{children}</code>}>
+      <TexSvg display={display}>{children}</TexSvg>
+    </Suspense>
+  )
+}
 
 export interface LogEntry {
   id: number
@@ -52,6 +64,7 @@ export function ResultCard(props: {
   const sigma = Math.sqrt(model.sigma2)
   const halfCi = (p.ci[1] - p.ci[0]) / 2
   const halfPi = (p.pi[1] - p.pi[0]) / 2
+  const df = model.n_train - model.features.length
   return (
     <section className="hud card" aria-labelledby="result-title">
       <div className="card-head">
@@ -95,20 +108,22 @@ export function ResultCard(props: {
       </figure>
       <div className="interval-notes">
         <p>
-          <b className="accent-cyan">Khoảng tin cậy 95% cho trung bình</b> = ŷ ± t·σ̂·√h₀ = {fmt(p.ci[0], 1)} – {fmt(p.ci[1], 1)} g/km
-          (±{fmt(halfCi, 1)}). Nếu thu thập lại dữ liệu và khớp lại mô hình nhiều lần, khoảng 95% số khoảng dựng theo cách này
-          chứa CO₂ trung bình thật của mọi xe có cấu hình này. Độ rộng tỉ lệ với √h₀ (leverage h₀ = {fmt(p.leverage, 3)}): cấu
-          hình càng gần dữ liệu huấn luyện thì khoảng càng hẹp.
+          <b className="accent-cyan">Khoảng tin cậy 95% cho trung bình</b>
+        </p>
+        <Tex display>{`\\hat y \\pm t_{0{,}975;\\,${df}}\\,\\hat\\sigma\\sqrt{h_0} = ${texNum(p.mean)} \\pm ${texNum(halfCi)} = \\left[${texNum(p.ci[0])};\\ ${texNum(p.ci[1])}\\right]`}</Tex>
+        <p>
+          Nếu thu thập lại dữ liệu và khớp lại mô hình nhiều lần, khoảng 95% số khoảng dựng theo cách này chứa CO₂ trung bình thật
+          của mọi xe có cấu hình này. Độ rộng tỉ lệ với <Tex>{`\\sqrt{h_0}`}</Tex>, với leverage{' '}
+          <Tex>{`h_0 = x_0^\\top (X^\\top X)^{-1} x_0 = ${texNum(p.leverage, 3)}`}</Tex>: cấu hình càng gần dữ liệu huấn luyện thì
+          khoảng càng hẹp.
         </p>
         <p>
-          <b className="accent-orange">Khoảng dự đoán 95% cho một chiếc</b> = ŷ ± t·σ̂·√(1 + h₀) = {fmt(p.pi[0], 1)} –{' '}
-          {fmt(p.pi[1], 1)} g/km (±{fmt(halfPi, 1)}). Rộng hơn khoảng tin cậy vì cộng thêm biến động giữa từng chiếc xe quanh
-          mức trung bình (σ̂ = {fmt(sigma, 1)} g/km).
+          <b className="accent-orange">Khoảng dự đoán 95% cho một chiếc</b>
         </p>
-        <p className="muted">
-          Khoảng tin cậy không có nghĩa “95% xác suất trung bình thật nằm trong khoảng này”; đó là cách đọc credible interval
-          của Bayes. Hai khoảng giả định phương sai sai số không đổi, trong khi phần dư thực tế có phương sai tăng theo mức CO₂,
-          nên với xe phát thải cao khoảng dự đoán có thể hẹp hơn thực tế.
+        <Tex display>{`\\hat y \\pm t_{0{,}975;\\,${df}}\\,\\hat\\sigma\\sqrt{1 + h_0} = ${texNum(p.mean)} \\pm ${texNum(halfPi)} = \\left[${texNum(p.pi[0])};\\ ${texNum(p.pi[1])}\\right]`}</Tex>
+        <p>
+          Rộng hơn khoảng tin cậy vì cộng thêm biến động giữa từng chiếc xe quanh mức trung bình,{' '}
+          <Tex>{`\\hat\\sigma = ${texNum(sigma)}`}</Tex> g/km.
         </p>
       </div>
       {p.extrapolating && (

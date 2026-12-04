@@ -130,3 +130,4 @@ Nhóm dùng AI coding agent (Claude Code) để hỗ trợ viết code và soạ
 
 - Dữ liệu: *Fuel Consumption Ratings 2014*, Natural Resources Canada, phân phối lại theo [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
 - Mẫu xe 3D: [Kenney Car Kit](https://kenney.nl/assets/car-kit) (CC0).
+- Công thức trong ứng dụng: [MathJax](https://www.mathjax.org) 3 (Apache-2.0), đóng gói cùng ứng dụng, không tải từ CDN.

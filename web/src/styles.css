@@ -266,3 +266,6 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 .key-fleet { background: var(--line-2); }
 .interval-notes { margin-top: 12px; font-size: 0.82rem; line-height: 1.55; }
 .interval-notes p { margin: 0 0 8px; }
+.tex svg { vertical-align: middle; }
+.tex-display { display: block; text-align: center; margin: 4px 0 12px; overflow-x: auto; color: var(--ice); }
+.tex-display svg { max-width: 100%; height: auto; }
