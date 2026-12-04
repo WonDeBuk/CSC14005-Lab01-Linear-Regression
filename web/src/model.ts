@@ -144,3 +144,6 @@ export const fmt = (v: number, digits = 0) =>
   v.toLocaleString('vi-VN', { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
 export const signed = (v: number, digits = 1) => (v > 0 ? '+' : v < 0 ? '−' : '±') + fmt(Math.abs(v), digits)
+
+/** Number with a Vietnamese decimal comma, safe inside TeX ("{,}" keeps the comma tight). */
+export const texNum = (v: number, digits = 1) => fmt(v, digits).replace(',', '{,}')
