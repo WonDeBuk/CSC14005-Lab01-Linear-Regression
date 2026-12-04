@@ -1,4 +1,5 @@
-PYTHON ?= python
+# Prefer the project virtualenv, then python3, then python (no activation needed).
+PYTHON ?= $(firstword $(wildcard .venv/bin/python .venv/Scripts/python.exe) $(shell command -v python3 2>/dev/null) $(shell command -v python 2>/dev/null))
 
 .PHONY: help install test train analyze figures notebooks report web export all clean
 
@@ -21,7 +22,7 @@ figures:  ## Write pgfplots data to report/figures/data/
 	$(PYTHON) scripts/plot_data.py
 
 notebooks:  ## Execute both notebooks in place (about 10 minutes)
-	jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb notebooks/02_models.ipynb
+	$(PYTHON) -m jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb notebooks/02_models.ipynb
 
 report:  ## Build report/main.pdf with pdfLaTeX
 	cd report && latexmk main.tex
