@@ -1,0 +1,119 @@
+\section{Dữ liệu, phân tích khám phá và tiền xử lý}
+\label{sec:data}
+
+\subsection{Nguồn dữ liệu và tổng quan các thuộc tính}
+Bộ dữ liệu là bảng xếp hạng tiêu thụ nhiên liệu và phát thải \COtwo{} xe hạng nhẹ năm 2014 của Bộ Tài nguyên Thiên nhiên Canada~\cite{nrcan2014fuel} (tệp \texttt{FuelConsumptionCo2.csv}~\cite{ibm2014fuelco2}), gồm \nCars{} quan sát thuộc \nMakes{} hãng và \nCols{} thuộc tính, không có giá trị khuyết (\texttt{NaN}). Trên toàn tập dữ liệu, biến mục tiêu \texttt{CO2EMISSIONS} dao động từ \coMin{} đến \coMax{} g/km (trung bình \coMean{}, trung vị \coMedian{}, ĐLC \coSd{} g/km); dung tích động cơ (\texttt{ENGINESIZE}) có trung bình \engMean{} $\pm$ \engSd{} L (từ \engMin{} đến \engMax{} L); số xi-lanh từ \cylMin{} đến \cylMax{} (trung vị \cylMedian{}); và trong \nGeared{} xe hộp số phân cấp cố định (ngoài \nNoGear{} xe vô cấp \texttt{AV}), số cấp trải từ \gearsMin{} đến \gearsMax{} (trung vị \gearsMedian{}). Bảng~\ref{tab:vars-fe} tổng hợp toàn bộ thuộc tính gốc cùng vai trò xử lý trong mô hình.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Thuộc tính gốc trong \texttt{FuelConsumptionCo2.csv}, cách xử lý đặc trưng và cơ sở thống kê.}
+  \label{tab:vars-fe}
+  \small
+  \begin{tabular}{@{}l >{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}p{6.2cm}@{}}
+    \toprule
+    Cột gốc & Cách xử lý / đặc trưng dẫn xuất & Lý do kỹ thuật và thống kê \\
+    \midrule
+    \texttt{MODELYEAR} & Loại bỏ & Cột hằng (2014, phương sai 0 $\Rightarrow X^\top X$ suy biến) \\
+    \texttt{FUELCONSUMPTION\_*} & Loại bỏ cả 4 cột tiêu thụ nhiên liệu & Cột MPG là đổi đơn vị; \COtwo{} quy đổi trực tiếp từ đây (target leakage) \\
+    \texttt{ENGINESIZE}, \texttt{CYLINDERS} & Giữ dạng số; thêm bình phương và tương tác ở M4, M8b & Hai biến động cơ chính; giữ cả hai dù VIF sát 10 để kiểm định riêng và đối chiếu Ridge \\
+    \texttt{FUELTYPE} & Mã hóa 3 biến giả (\texttt{Z}, \texttt{D}, \texttt{E}; tham chiếu \texttt{X}) & Tránh dummy variable trap; so sánh trực tiếp với xăng thường \\
+    \texttt{VEHICLECLASS} & Gom \nVehicleClasses{} hạng thành \texttt{BODY} (5 nhóm; 4 biến giả, tham chiếu xe nhỏ) & Tránh phình sai số chuẩn ở \nSparseClasses{} hạng ít mẫu ($n < 15$) và tránh dummy variable trap \\
+    \texttt{TRANSMISSION} & Tách \nTransCodes{} mã thành \texttt{TRANS\_TYPE} (tham chiếu \texttt{A}), \texttt{GEARS}, \texttt{NOGEAR} & Xử lý khuyết có cấu trúc cho \nNoGear{} xe vô cấp \texttt{AV} (\texttt{GEARS}=0, \texttt{NOGEAR}=1) \\
+    \texttt{MAKE}, \texttt{MODEL} & Không đưa trực tiếp; trích biến \texttt{HYBRID} theo tên, \texttt{PRIUS}, \texttt{CR-Z}, Lexus \texttt{...h} & Nhận diện đủ \nHybridMissed{} xe hybrid không ghi chữ \texttt{HYBRID} trong tên mẫu \\
+    \texttt{CO2EMISSIONS} & Biến mục tiêu $y$ (giữ thang gốc g/km) & Bảo toàn diễn giải vật lý; kiểm chứng thang log riêng ở M4log \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Phân tích khám phá dữ liệu và kiểm tra data leakage}
+
+\subsubsection{Cột hằng, data leakage và cặp xe flex-fuel}
+\label{sec:leakage}
+Qua rà soát sơ bộ các thuộc tính, cột \texttt{MODELYEAR} nhận duy nhất giá trị 2014 (phương sai bằng 0), nếu giữ lại sẽ phụ thuộc tuyến tính hoàn toàn vào cột hệ số chặn làm ma trận $X^\top X$ suy biến; trong khi đó, cột \texttt{FUELCONSUMPTION\_\allowbreak COMB\_MPG} chỉ là phép đổi đơn vị nghịch đảo của \texttt{FUELCONSUMPTION\_COMB}. Quan trọng hơn, kiểm tra tỉ số \texttt{CO2EMISSIONS} / \texttt{FUELCONSUMPTION\_COMB} cho thấy đại lượng này gần như là hằng số tuyệt đối theo từng loại nhiên liệu: \ratioX{} (xăng thường \texttt{X}), \ratioZ{} (xăng cao cấp \texttt{Z}), \ratioD{} (diesel \texttt{D}) và \ratioE{} (ethanol E85 \texttt{E}), với hệ số biến thiên không quá \ratioCvMax\%. Như Hình~\ref{fig:leak-eda}(a) minh họa, toàn bộ quan sát nằm thẳng hàng trên ba đường tuyến tính tách biệt; nếu đưa \texttt{FUELCONSUMPTION\_COMB} cùng tương tác nhiên liệu vào OLS thì mô hình đạt ngay $R^2 = \leakRtwo$ và RMSE $= \leakRmse$ g/km trên tập kiểm tra. Vì lượng phát thải \COtwo{} trong bộ dữ liệu thực chất được quy đổi từ mức tiêu thụ nhiên liệu đo sau thử nghiệm, cả bốn cột \texttt{FUELCONSUMPTION\_*} bắt buộc phải loại bỏ để bài toán phản ánh đúng dự đoán từ thông số thiết kế và không bị data leakage.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig02-leakage-eda}
+  \caption{(a) Quan hệ gần như tất định giữa \COtwo{} và tiêu thụ nhiên liệu kết hợp theo loại nhiên liệu (target leakage). (b) \COtwo{} theo dung tích động cơ phân màu theo 5 nhóm thân xe, kèm đường hồi quy đơn M1.}
+  \label{fig:leak-eda}
+\end{figure}
+
+Bên cạnh đó, bộ dữ liệu chứa \nPairs{} mẫu xe đa nhiên liệu (flex-fuel, trùng hãng, dòng xe, động cơ và hộp số) được chứng nhận hai lần trên cả xăng thường (\texttt{X}) và ethanol E85 (\texttt{E}). Nhóm giữ lại cả hai dòng vì loại nhiên liệu là thông số đầu vào cần đánh giá, đồng thời ghi nhận hạn chế vi phạm một phần giả thiết độc lập giữa các quan sát và tận dụng chính \nPairs{} cặp xe này để thực hiện một kiểm định $t$ ghép cặp riêng ở Mục~\ref{sec:simpson}.
+
+\subsubsection{Phân phối biến mục tiêu trước và sau phép biến đổi logarit}
+% TODO(review): thành viên đọc lại đoạn so sánh phân phối thang gốc và thang log, viết lại bằng lời của nhóm.
+Hình~\ref{fig:target-dist} đối chiếu phân phối thực nghiệm của biến mục tiêu trước và sau khi lấy logarit tự nhiên. Trên thang đo gốc (Hình~\ref{fig:target-dist}(a)), \texttt{CO2EMISSIONS} có phân phối lệch phải nhẹ (trung bình \coMean{} lớn hơn trung vị \coMedian{} g/km, hệ số bất đối xứng \coSkew{}) với một số mẫu xe dung tích lớn kéo dài đuôi phải tới \coMax{} g/km, dẫn đến kiểm định Jarque--Bera bác bỏ giả thiết chuẩn biên ($JB = \jbRaw$, $p \jbRawP$). Sau khi áp dụng phép biến đổi $\ln(\text{CO}_2)$ (Hình~\ref{fig:target-dist}(b)), phân phối co phần đuôi phải và trở nên cân đối rõ rệt quanh tâm (hệ số bất đối xứng giảm về \logSkew{}, đường KDE bám sát đường cong chuẩn lý thuyết với $JB = \jbLog$, $p = \jbLogP$ không bác bỏ giả thiết chuẩn ở mức $\alpha = 0{,}05$). Tuy nhiên, vì giả thiết phân phối chuẩn trong hồi quy tuyến tính cổ điển đặt lên phần dư có điều kiện $\varepsilon \mid X$ chứ không đặt lên phân phối biên của $y$, nhóm giữ nguyên thang đo gốc (g/km) cho chuỗi mô hình chính nhằm bảo toàn ý nghĩa vật lý trực tiếp của các hệ số $\beta_j$, đồng thời thiết kế riêng mô hình M4log (kèm hiệu chỉnh Duan smearing) để kiểm chứng thực nghiệm hiệu quả của phép biến đổi logarit.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig01-target-distribution}
+  \caption{Đối chiếu phân phối biến mục tiêu trên \nCars{} mẫu xe: (a) trước biến đổi trên thang gốc \texttt{CO2EMISSIONS} (g/km) lệch phải nhẹ; (b) sau biến đổi logarit tự nhiên $\ln(\text{CO}_2)$ đối xứng sát phân phối chuẩn (nét liền đỏ: trung bình; nét chấm xanh: trung vị).}
+  \label{fig:target-dist}
+\end{figure}
+
+\subsubsection{Phân tích theo phân nhóm, tương quan và đa cộng tuyến}
+Bảng~\ref{tab:eda-groups} và Hình~\ref{fig:corr-body} cho thấy lượng phát thải tăng dần rõ rệt từ nhóm xe nhỏ đến nhóm van \& đặc dụng. Đáng chú ý, xét trung bình thô trên toàn tập, xe chạy ethanol E85 có \COtwo{} cao nhất (\meanE{} so với \meanX{} g/km ở xăng thường), nhưng dung tích động cơ trung bình của nhóm E85 cũng lên tới \engE{} L so với \engX{} L ở xăng thường --- đây là dấu hiệu của biến gây nhiễu sẽ được phân tích và kiểm định ở Mục~\ref{sec:simpson}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Phát thải \COtwo{} trung bình và dung tích động cơ trung bình theo nhiên liệu, thân xe và hệ truyền động.}
+  \label{tab:eda-groups}
+  \small
+  \input{tables/eda-groups.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig03-corr-body}
+  \caption{(a) Ma trận tương quan Pearson giữa các biến số thiết kế và \COtwo{}. (b) Phân phối \COtwo{} theo 5 nhóm thân xe sau khi gom từ \nVehicleClasses{} hạng xe gốc.}
+  \label{fig:corr-body}
+\end{figure}
+
+Xét mối quan hệ tuyến tính giữa các biến đầu vào (Hình~\ref{fig:corr-body}(a)), \texttt{ENGINESIZE} ($r = \corrEngCo$) và \texttt{CYLINDERS} ($r = \corrCylCo$) đều tương quan thuận mạnh với \COtwo{} nhưng cũng tương quan rất cao với nhau ($r = \corrEngCyl$). Khi đưa vào mô hình M3 trên tập huấn luyện, hệ số phóng đại phương sai của dung tích động cơ là $\mathrm{VIF} = \vifEngine$ và của số xi-lanh là $\vifCyl$ (đều sát nhưng vẫn dưới ngưỡng thực hành 10, làm sai số chuẩn tăng khoảng $\sqrt{\mathrm{VIF}} \approx \vifSeFactor$ lần), trong khi các biến thiết kế độc lập khác đều có $\mathrm{VIF} \le \vifMaxOther$. Nhóm quyết định giữ cả hai biến để kiểm định đóng góp riêng của từng thông số, diễn giải thận trọng trên miền kết hợp dung tích--xi-lanh thực tế, và đối chứng thêm với hồi quy Ridge (M5) cùng prior shrinkage của Bayesian (M6).
+
+\subsection{Tiền xử lý dữ liệu và thiết kế đặc trưng}
+% TODO(review): thành viên kiểm tra lại phần trình bày các bước gom nhóm thân xe, tách thông tin hộp số, hiệu chỉnh nhãn hybrid và quy trình Pipeline.
+
+\subsubsection{Gom nhóm phân khúc thân xe và mã hóa biến giả}
+Thuộc tính \texttt{VEHICLECLASS} nguyên gốc gồm \nVehicleClasses{} phân hạng với quy mô mẫu rất chênh lệch: trong khi \texttt{MID-SIZE} có \maxClassCount{} xe và \texttt{COMPACT} có \nCompact{} xe, có tới \nSparseClasses{} phân hạng chỉ chứa dưới 15 quan sát gồm \texttt{MINIVAN} (\nMinivan{} xe), \texttt{PICKUP TRUCK - SMALL} (\nPickupSmall{} xe), \texttt{SPECIAL PURPOSE VEHICLE} (\nSpecialPurpose{} xe) và \texttt{STATION WAGON - MID-SIZE} (\minClassCount{} xe). Trong hồi quy tuyến tính, việc gán biến giả riêng cho các phân hạng quá thưa khiến phương sai ước lượng hệ số phình lớn, thiếu ổn định khi chia các fold CV và dễ khớp nhiễu cục bộ; đồng thời, nếu đưa đủ cả $k$ biến chỉ báo cùng hệ số chặn vào mô hình sẽ gây đa cộng tuyến hoàn hảo (dummy variable trap).
+
+Để khắc phục, nhóm gom \nVehicleClasses{} hạng xe gốc về 5 nhóm cấu trúc thân xe (\texttt{BODY}) theo nguyên tắc hồi quy với biến định tính~\cite[Mục~8.6.1]{len2023phantichdulieu}, sau đó mã hóa thành $k - 1 = 4$ biến giả với nhóm tham chiếu là \textbf{Xe nhỏ} (tương ứng cả 4 biến giả đều nhận giá trị 0, nhờ đó hệ số của mỗi nhóm còn lại biểu diễn trực tiếp mức chênh lệch \COtwo{} kỳ vọng so với Xe nhỏ khi các thông số khác không đổi). Bảng~\ref{tab:body-map} trình bày chi tiết quy tắc ánh xạ từng hạng gốc và Hình~\ref{fig:body-group} đối chiếu phân bố dữ liệu trước và sau khi gom nhóm.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Ánh xạ chi tiết \nVehicleClasses{} hạng \texttt{VEHICLECLASS} gốc sang 5 nhóm thân xe \texttt{BODY}.}
+  \label{tab:body-map}
+  \footnotesize
+  \input{tables/body-mapping.tex}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig03b-vehicleclass-grouping}
+  \caption{Đối chiếu phân bố trước và sau khi gom nhóm thân xe: (a) số lượng xe trên \nVehicleClasses{} hạng \texttt{VEHICLECLASS} gốc (tô cam \nSparseClasses{} hạng thưa $n < 15$); (b) số lượng xe và \COtwo{} trung bình (g/km, trong ngoặc) trên 5 nhóm \texttt{BODY} sau khi gom.}
+  \label{fig:body-group}
+\end{figure}
+
+\subsubsection{Tách thông tin hộp số và xử lý dữ liệu khuyết có cấu trúc}
+Trong dữ liệu gốc, cột \texttt{TRANSMISSION} gồm \nTransCodes{} mã chuỗi ghép như \texttt{A6}, \texttt{AS8}, \texttt{M5} hoặc \texttt{AV}, kết hợp đồng thời hai thuộc tính kỹ thuật khác bản chất là cơ cấu truyền động và số cấp số; riêng \nNoGear{} xe mang mã \texttt{AV} không có hậu tố chữ số chỉ cấp. Nếu mã hóa trực tiếp toàn bộ \nTransCodes{} chuỗi này thành biến phân loại rời rạc, mô hình vừa sinh ra nhiều biến giả thưa vừa đánh mất tính thứ tự tuyến tính của số cấp số. Hơn nữa, việc thiếu con số cấp ở mã \texttt{AV} không phải dữ liệu khuyết ngẫu nhiên do lỗi thu thập mà là \emph{khuyết có cấu trúc} (structural missingness): hộp số biến thiên vô cấp (CVT) về nguyên lý không có các cấp bánh răng cố định, nên phép điền khuyết bằng trung bình hay trung vị sẽ gán một số cấp giả tạo không phản ánh đúng cấu tạo xe.
+
+Do đó, nhóm tách \texttt{TRANSMISSION} thành ba thành phần bổ trợ nhau: biến phân loại \texttt{TRANS\_TYPE} gồm 5 kiểu hộp số (\texttt{A}, \texttt{AS}, \texttt{AM}, \texttt{AV}, \texttt{M}, lấy hộp số tự động truyền thống \texttt{A} làm tham chiếu), biến định lượng \texttt{GEARS} biểu diễn số cấp số, và biến nhị phân \texttt{NOGEAR} (gán \texttt{GEARS} $= 0$, \texttt{NOGEAR} $= 1$ cho \nNoGear{} xe vô cấp \texttt{AV}) để tách riêng độ dịch chuyển của dòng xe không có cấp số rời rạc. Hình~\ref{fig:trans-split} minh họa phân bố dữ liệu trước và sau bước tách thuộc tính này.
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig03c-transmission-split}
+  \caption{Đối chiếu phân bố trước và sau khi tách mã hộp số: (a) 12 mã \texttt{TRANSMISSION} phổ biến nhất (tô cam \nNoGear{} xe vô cấp \texttt{AV} không có số cấp); (b) 5 kiểu hộp số \texttt{TRANS\_TYPE} sau khi tách kèm số xe và \COtwo{} trung bình (trong ngoặc).}
+  \label{fig:trans-split}
+\end{figure}
+
+\subsubsection{Hiệu chỉnh biến nhận diện xe hybrid và đóng gói quy trình huấn luyện}
+Bộ dữ liệu gốc không cung cấp cột riêng đánh dấu hệ truyền động lai điện (hybrid), và nếu chỉ tìm chuỗi con \texttt{HYBRID} trong tên mẫu xe (\texttt{MODEL}) thì chỉ nhận diện được \nHybridOld{} xe. Khi kiểm tra biểu đồ phần dư của mô hình hồi quy bội M3 (Hình~\ref{fig:hybrid-fix}(a)), một cụm gồm \nHybridMissed{} mẫu xe có phần dư âm lớn, tách biệt rõ khỏi phần còn lại: đây đều là các dòng xe thương mại hybrid thực tế nhưng dùng ký hiệu đặt tên khác (các mẫu Lexus mang hậu tố \texttt{h} như CT~200h, ES~300h, GS~450h, RX~450h, cùng Toyota Prius và Honda CR-Z). Sau khi bổ sung quy tắc nhận diện đầy đủ \nHybrid{} xe cho biến \texttt{HYBRID}, ước lượng hệ số dịch chuyển từ \bHybridOld{} xuống \bHybrid{} g/km với khoảng tin cậy 95\% HC3 thu hẹp hơn, đồng thời chỉ số BIC trên tập huấn luyện giảm mạnh \bicDropFlag{} điểm (từ \bicThreeHOld{} xuống \bicThreeH{}, Hình~\ref{fig:hybrid-fix}(b)).
+
+\begin{figure}[htbp]
+  \centering
+  \input{figures/tikz/fig04-hybrid-before-after}
+  \caption{Đối chiếu trước và sau khi hiệu chỉnh nhãn xe hybrid: (a) phần dư M3 làm lộ \nHybridMissed{} xe hybrid không chứa chữ ``HYBRID'' trong tên; (b) tác động lên $\hat\beta_{\mathrm{hybrid}}$ (KTC 95\% HC3) và BIC.}
+  \label{fig:hybrid-fix}
+\end{figure}
+
+Ở bước chuẩn bị cuối cùng trước khi huấn luyện, toàn bộ \nCars{} quan sát được hoán vị ngẫu nhiên với random seed cố định (\texttt{seed = 42}) và chia theo tỉ lệ 80/20 thành tập huấn luyện gồm \nTrain{} xe và tập kiểm tra gồm \nTest{} xe (giữ độc lập và chỉ đánh giá một lần duy nhất). Các phép biến đổi phụ thuộc tham số mẫu gồm \texttt{OneHotEncoder} và \texttt{StandardScaler} (áp dụng cho hồi quy Ridge M5 và hồi quy Bayesian M6 nhằm đảm bảo lượng phạt chuẩn $\ell_2$ cũng như prior đẳng hướng tác động công bằng giữa các biến khác đơn vị đo) đều được đóng gói bên trong \texttt{Pipeline} của \texttt{scikit-learn}~\cite{pedregosa2011sklearn}, chỉ khớp tham số trên phần huấn luyện của từng fold CV để tránh data leakage.

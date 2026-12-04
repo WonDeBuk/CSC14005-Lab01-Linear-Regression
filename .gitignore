@@ -14,12 +14,12 @@ venv/
 # Data and artifacts (dataset is linked in data/README.md, models are re-trainable)
 data/raw/*
 !data/raw/FuelConsumptionCo2.csv
-data/processed/*
-!data/**/.gitkeep
-models/*
-!models/.gitkeep
+models/
+*.joblib
+scripts/out/
 
-# LaTeX build files
+# LaTeX build files and compiled PDF
+main.pdf
 *.aux
 *.log
 *.out
@@ -46,3 +46,6 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Oleafly editor project file (local only)
+project.json

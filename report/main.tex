@@ -1,0 +1,159 @@
+% Báo cáo Đồ án Lab 01 - Linear Regression (CSC14005 - Nhập môn học máy)
+% Biên dịch bằng pdfLaTeX qua latexmk (xem latexmkrc).
+% Mọi số liệu trong bài được nạp tự động từ tables/numbers.tex (do scripts/analyze.py sinh).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,top=2.1cm,bottom=2.1cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\input{figures/tikz/style.tex}   % pgfplots charts; data from scripts/plot_data.py
+\usepackage{icomma}
+\usepackage{url}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{hyperref}
+
+\definecolor{hcmusblue}{RGB}{27,73,101}
+\definecolor{linkblue}{RGB}{24,78,119}
+\definecolor{citegreen}{RGB}{20,108,67}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=linkblue,
+  citecolor=citegreen,
+  urlcolor=linkblue,
+  pdftitle={Báo cáo Đồ án Lab 01: Hồi quy tuyến tính - CSC14005},
+  pdfauthor={Nhóm thực hiện CSC14005}
+}
+
+% Bố cục rõ ràng, thoáng (mục tiêu 20-30 trang)
+\setstretch{1.15}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+\setlist{itemsep=2.5pt, topsep=4pt, parsep=0pt}
+\captionsetup{font=small, labelfont=bf, margin=0.25cm}
+\setcounter{tocdepth}{2}
+
+% Khoảng trắng hài hòa quanh bảng/hình
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.90}
+\renewcommand{\bottomfraction}{0.82}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+
+\graphicspath{{figures/}}
+
+% Khai báo ký tự Unicode dùng trong các bảng sinh tự động (pdfLaTeX T5)
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{00B2}{\ensuremath{^2}}
+\DeclareUnicodeCharacter{2082}{\textsubscript{2}}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+
+% Nạp toàn bộ số liệu đã kiểm chứng từ scripts/analyze.py
+\input{tables/numbers.tex}
+\newcommand{\COtwo}{CO\textsubscript{2}}
+
+% Việt hóa tiêu đề mặc định của babel
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{Bảng}%
+}
+
+\begin{document}
+
+% =========================================================================
+% TRANG BÌA (Khoa CNTT - ĐH KHTN TP.HCM)
+% =========================================================================
+\begin{titlepage}
+  \centering
+  {\large ĐẠI HỌC QUỐC GIA TP.HCM\par}
+  \vspace{0.25cm}
+  {\large TRƯỜNG ĐẠI HỌC KHOA HỌC TỰ NHIÊN\par}
+  \vspace{0.2cm}
+  {\normalsize KHOA CÔNG NGHỆ THÔNG TIN\par}
+
+  \vspace{1.2cm}
+  \includegraphics[width=4.6cm]{logo-hcmus.png}\par
+
+  \vspace{1.2cm}
+  \rule{\linewidth}{1.4pt}\par
+  \vspace{0.45cm}
+  {\LARGE\bfseries BÁO CÁO ĐỒ ÁN LAB 01\par}
+  \vspace{0.35cm}
+  {\large\bfseries Đề tài: ƯỚC TÍNH PHÁT THẢI \COtwo{} CỦA XE HẠNG NHẸ\\
+  TỪ THÔNG SỐ THIẾT KẾ BẰNG HỒI QUY TUYẾN TÍNH\par}
+  \vspace{0.4cm}
+  \rule{\linewidth}{1.4pt}\par
+
+  \vspace{0.7cm}
+  {\large\bfseries Môn học: CSC14005 -- Nhập môn học máy\par}
+
+  \vspace{1.6cm}
+  \begin{minipage}[t]{0.56\textwidth}
+    \raggedright
+    \textit{Sinh viên thực hiện:}\\[0.2cm]
+    Nguyễn Thành Đạt -- 24127020\\[0.1cm]
+    Phan Quang Hiệp -- 24127039\\[0.1cm]
+    Trần Duy Khang -- 24127183\\[0.1cm]
+    Nguyễn Đại Phúc -- 24127500\\[0.1cm]
+    Lê Nho Duy Phước -- 24127508
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.38\textwidth}
+    \raggedright
+    \textit{Giáo viên hướng dẫn:}\\[0.2cm]
+    Thầy Bùi Tiến Lên\\[0.1cm]
+    Thầy Võ Nhật Tân
+  \end{minipage}
+
+  \vfill
+  {\normalsize TP. Hồ Chí Minh, ngày 24 tháng 11 năm 2026\par}
+\end{titlepage}
+
+% =========================================================================
+% MỤC LỤC
+% =========================================================================
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+
+% =========================================================================
+% NỘI DUNG CHÍNH
+% =========================================================================
+\pagenumbering{arabic}
+
+\input{sections/01-gioi-thieu}
+\input{sections/02-co-so-ly-thuyet}
+\input{sections/03-du-lieu}
+\input{sections/04-mo-hinh}
+\input{sections/05-danh-gia}
+\input{sections/06-dien-giai}
+\input{sections/07-ung-dung}
+\input{sections/08-ket-luan}
+
+\phantomsection
+\addcontentsline{toc}{section}{Tài liệu tham khảo}
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

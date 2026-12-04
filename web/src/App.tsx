@@ -17,7 +17,6 @@ const PART_OF: Record<keyof Config, Part> = {
   HYBRID: 'hybrid',
   FUELTYPE: 'fuel',
 }
-const PIXEL_SIZES = [1, 3, 4, 6, 8]
 const VIEWS: { id: View; label: string }[] = [
   { id: 'three-quarter', label: '3/4' },
   { id: 'side', label: 'Hông' },
@@ -41,7 +40,7 @@ export default function App() {
 
   if (failed) return <p className="boot">Không tải được mô hình. Tải lại trang để thử lại.</p>
   if (!bundle) return <p className="boot">Đang tải mô hình…</p>
-  return <Workshop bundle={bundle} />
+  return <Dashboard bundle={bundle} />
 }
 
 function describe(bundle: ModelBundle, key: keyof Config, from: Config, to: Config): string {
@@ -64,11 +63,10 @@ function describe(bundle: ModelBundle, key: keyof Config, from: Config, to: Conf
   }
 }
 
-function Workshop({ bundle }: { bundle: ModelBundle }) {
+function Dashboard({ bundle }: { bundle: ModelBundle }) {
   const [modelName, setModelName] = useState<ModelName>('M8b')
   const [config, setConfig] = useState<Config>(() => defaultConfig(bundle))
   const [tab, setTab] = useState<Tab>('studio')
-  const [pixelSize, setPixelSize] = useState(4)
   const [follow, setFollow] = useState(true)
   const [autoRotate, setAutoRotate] = useState(false)
   const [view, setView] = useState<ViewRequest | null>(null)
@@ -125,7 +123,7 @@ function Workshop({ bundle }: { bundle: ModelBundle }) {
         <nav aria-label="Liên kết" className="topnav mono">
           <a href={REPO}>Mã nguồn</a>
           <a href={`${REPO}/blob/main/data/README.md`}>Dữ liệu</a>
-          <a href={`${REPO}/blob/main/docs/decisions.md`}>Quyết định</a>
+          <a href={`${REPO}/blob/main/report/main.tex`}>Báo cáo</a>
         </nav>
       </header>
 
@@ -135,16 +133,16 @@ function Workshop({ bundle }: { bundle: ModelBundle }) {
             <span className="accent-orange">Lab 01</span> · Hồi quy tuyến tính · Khoa CNTT · HCMUS
           </p>
           <h1>
-            Xưởng xe 3D: mỗi thông số là một bộ phận, <span className="accent-cyan">khói xả là CO₂</span>
+            Mô hình xe 3D: mỗi thông số ứng với một bộ phận, <span className="accent-cyan">lượng khói xả biểu diễn CO₂ dự đoán</span>
           </h1>
           <p className="lede">
-            Mô hình {model.name} học từ 1.067 xe hạng nhẹ Canada năm 2014 và tính lượng CO₂ (g/km) ngay trên trình duyệt. Đổi
+            Mô hình {model.name} khớp trên {fmt(model.n_train)} xe train (trong {fmt(bundle.fleet.length)} xe hạng nhẹ Canada năm 2014) và tính lượng CO₂ (g/km) ngay trên trình duyệt. Đổi
             một thông số: bộ phận đó sáng lên, camera bay tới, nhãn nổi báo CO₂ tăng hay giảm bao nhiêu gam. Dưới sàn là cả đội
             xe 2014 cuộn thành vòng đo, dải cam là khoảng dự đoán 95%.
           </p>
         </header>
 
-        <div className="workshop">
+        <div className="layout">
           <Controls config={config} bundle={bundle} thumbs={thumbs} onChange={onChange} onPreset={onPreset} />
 
           <div className="hud stage">
@@ -155,7 +153,6 @@ function Workshop({ bundle }: { bundle: ModelBundle }) {
               change={change}
               mode={tab === 'lineup' ? 'lineup' : 'single'}
               xray={tab === 'xray'}
-              pixelSize={pixelSize}
               follow={follow}
               autoRotate={autoRotate}
               view={view}
@@ -199,14 +196,6 @@ function Workshop({ bundle }: { bundle: ModelBundle }) {
                 ))}
               </div>
               <div className="stage-options">
-                <div className="seg-tabs pixel" role="group" aria-label="Cỡ điểm ảnh">
-                  <span className="seg-label mono">Pixel</span>
-                  {PIXEL_SIZES.map((p) => (
-                    <button key={p} type="button" className="tab mono" aria-pressed={pixelSize === p} onClick={() => setPixelSize(p)}>
-                      {p === 1 ? 'Tắt' : `${p}px`}
-                    </button>
-                  ))}
-                </div>
                 <label className="check mono">
                   <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
                   Camera tự theo bộ phận
@@ -228,7 +217,7 @@ function Workshop({ bundle }: { bundle: ModelBundle }) {
       </main>
 
       <footer className="footer mono">
-        Mission LR-01 · Nhóm 24127020 · 24127039 · 24127183 · 24127500 · 24127508 · GVHD: Thầy Bùi Tiến Lên, Thầy Võ Nhật Tân ·
+        Lab 01 · Nhóm 24127020 · 24127039 · 24127183 · 24127500 · 24127508 · GVHD: Thầy Bùi Tiến Lên, Thầy Võ Nhật Tân ·
         Khoa CNTT, HCMUS · Mẫu xe: Kenney Car Kit (CC0) · Dữ liệu: Natural Resources Canada, Fuel Consumption Ratings 2014
       </footer>
     </div>
