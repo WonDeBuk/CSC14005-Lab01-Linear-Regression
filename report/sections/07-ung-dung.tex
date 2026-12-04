@@ -13,7 +13,7 @@
 \subsection{Tính năng chính}
 \begin{itemize}
   \item \textbf{Tùy chỉnh 7 thông số thiết kế:} chọn thân xe (5 nhóm), dung tích, số xi-lanh, nhiên liệu (4 loại), kiểu và số cấp hộp số, cờ hybrid; hỗ trợ 5 cấu hình xe mẫu và chuyển đổi trực tiếp giữa M3h với M8b.
-  \item \textbf{Dự đoán kèm suy diễn thống kê:} hiển thị giá trị điểm \COtwo{} (g/km), KTC 95\%, KDĐ 95\%, phân vị trong đội xe \nCars{} mẫu năm 2014 và chỉ số $R^2$, RMSE của mô hình đang chọn.
+  \item \textbf{Dự đoán kèm suy diễn thống kê:} hiển thị giá trị điểm \COtwo{} (g/km), KTC 95\% và KDĐ 95\% (kèm biểu đồ khoảng trên nền phân phối \COtwo{} của đội xe và diễn giải theo~\eqref{eq:ci-pi}), phân vị trong đội xe \nCars{} mẫu năm 2014 và chỉ số $R^2$, RMSE của mô hình đang chọn.
   \item \textbf{Phân rã đóng góp và cảnh báo ngoại suy:} tách dự đoán thành hệ số chặn cộng đóng góp tuyến tính từng yếu tố (khớp Bảng~\ref{tab:coef}) và cảnh báo khi leverage $h_0 > 3p/n$.
   \item \textbf{Trực quan hóa 3D tương tác:} mô hình xe 3D (\texttt{three.js}~\cite{threejs}, Kenney Car Kit~\cite{kenney2024carkit}) cập nhật thân xe, cụm động cơ, pin hybrid (chế độ X-ray), khói xả và cho phép so sánh đồng thời 5 nhóm thân xe.
 \end{itemize}

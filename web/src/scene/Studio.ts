@@ -73,7 +73,6 @@ class CarRig {
   gearbox = new THREE.Group()
   battery: THREE.Mesh
   motor: THREE.Mesh
-  strips: THREE.Mesh[] = []
   exhaust = new THREE.Group()
   shellMaterials: THREE.MeshStandardMaterial[] = []
   size = new THREE.Vector3(2, 1.4, CAR_LENGTH)
@@ -86,12 +85,6 @@ class CarRig {
     this.engine.add(this.block, this.pistons)
     this.battery = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), std('#0D1424', { emissive: '#5CE1E6', emissiveIntensity: 0.9 }))
     this.motor = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.07, 6, 16), std('#0D1424', { emissive: '#5CE1E6', emissiveIntensity: 1.2 }))
-    for (const side of [-1, 1]) {
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.06, 1), std('#5CE1E6', { emissive: '#5CE1E6', emissiveIntensity: 0.8 }))
-      strip.userData.side = side
-      this.strips.push(strip)
-      this.root.add(strip)
-    }
     this.internals.add(this.engine, this.gearbox, this.battery, this.motor)
     if (withInternals) this.root.add(this.internals)
     this.root.add(this.exhaust)
@@ -126,10 +119,6 @@ class CarRig {
     this.battery.position.set(0, 0.2, -L * 0.08)
     this.motor.position.set(0, 0.32, -L * 0.3)
     this.motor.rotation.y = Math.PI / 2
-    for (const strip of this.strips) {
-      strip.scale.z = L * 0.6
-      strip.position.set((strip.userData.side as number) * (W / 2 + 0.01), H * 0.26, 0)
-    }
     this.exhaust.position.set(0, 0.22, -L / 2 - 0.02)
   }
 
@@ -187,12 +176,6 @@ class CarRig {
 
     this.battery.visible = this.motor.visible = c.HYBRID === 1
 
-    for (const strip of this.strips) {
-      const m = strip.material as THREE.MeshStandardMaterial
-      m.color.copy(fuel)
-      m.emissive.copy(fuel)
-    }
-
     // Exhaust pipes: 1, 2 or 4 by cylinders.
     this.exhaust.clear()
     const pipes = c.CYLINDERS <= 4 ? 1 : c.CYLINDERS <= 8 ? 2 : 4
@@ -213,7 +196,7 @@ class CarRig {
   }
 
   partObject(part: Part): THREE.Object3D {
-    return { body: this.shell, engine: this.engine, gearbox: this.gearbox, hybrid: this.battery, fuel: this.strips[1], exhaust: this.exhaust }[part]
+    return { body: this.shell, engine: this.engine, gearbox: this.gearbox, hybrid: this.battery, fuel: this.exhaust, exhaust: this.exhaust }[part]
   }
 }
 

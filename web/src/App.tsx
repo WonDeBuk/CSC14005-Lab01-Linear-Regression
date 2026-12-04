@@ -210,7 +210,7 @@ function Dashboard({ bundle }: { bundle: ModelBundle }) {
         </div>
 
         <div className="cards">
-          <ResultCard prediction={prediction} model={model} models={Object.keys(bundle.models) as ModelName[]} onModel={setModelName} />
+          <ResultCard prediction={prediction} model={model} fleet={bundle.fleet} models={Object.keys(bundle.models) as ModelName[]} onModel={setModelName} />
           <WhyCard prediction={prediction} />
           <LogCard entries={log} />
         </div>
