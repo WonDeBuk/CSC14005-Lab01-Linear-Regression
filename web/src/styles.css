@@ -246,3 +246,23 @@ input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.15); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---- Interval chart in the result card ---- */
+.interval { margin: 16px 0 0; }
+.interval-chart { display: block; width: 100%; height: auto; }
+.ic-fleet { fill: var(--line-2); }
+.ic-fleet.below { fill: var(--dim); }
+.ic-pi { fill: rgba(255, 138, 61, 0.28); stroke: var(--orange); stroke-width: 1; }
+.ic-ci { fill: rgba(92, 225, 230, 0.55); stroke: var(--cyan); stroke-width: 1; }
+.ic-point { stroke: var(--gold); stroke-width: 2; }
+.ic-axis { stroke: var(--dim); stroke-width: 1; }
+.ic-tick { fill: var(--muted); font: 400 10px var(--font-mono); text-anchor: middle; }
+.interval-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 0.7rem; color: var(--muted); }
+.interval-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { display: inline-block; width: 14px; height: 8px; }
+.key-point { width: 2px; height: 12px; background: var(--gold); }
+.key-ci { background: rgba(92, 225, 230, 0.55); border: 1px solid var(--cyan); }
+.key-pi { background: rgba(255, 138, 61, 0.28); border: 1px solid var(--orange); }
+.key-fleet { background: var(--line-2); }
+.interval-notes { margin-top: 12px; font-size: 0.82rem; line-height: 1.55; }
+.interval-notes p { margin: 0 0 8px; }

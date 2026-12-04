@@ -8,13 +8,50 @@ export interface LogEntry {
   delta: number
 }
 
+/** Point estimate, 95% CI for the mean and 95% PI for one car, drawn over the 2014 fleet distribution. */
+function IntervalChart({ p, fleet }: { p: Prediction; fleet: number[] }) {
+  const W = 460
+  const lo = Math.floor(Math.min(fleet[0], p.pi[0]) / 50) * 50
+  const hi = Math.ceil(Math.max(fleet[fleet.length - 1], p.pi[1]) / 50) * 50
+  const x = (v: number) => 8 + ((v - lo) / (hi - lo)) * (W - 16)
+  const bin = 10
+  const counts = new Map<number, number>()
+  for (const v of fleet) counts.set(Math.floor(v / bin) * bin, (counts.get(Math.floor(v / bin) * bin) ?? 0) + 1)
+  const maxCount = Math.max(...counts.values())
+  const ticks: number[] = []
+  for (let t = lo; t <= hi; t += 50) ticks.push(t)
+  return (
+    <svg className="interval-chart" viewBox={`0 0 ${W} 132`} role="img"
+      aria-label={`Ước lượng ${fmt(p.mean, 1)} g/km; khoảng tin cậy 95% ${fmt(p.ci[0], 1)} đến ${fmt(p.ci[1], 1)}; khoảng dự đoán 95% ${fmt(p.pi[0], 1)} đến ${fmt(p.pi[1], 1)}`}>
+      {[...counts].map(([start, n]) => (
+        <rect key={start} x={x(start) + 0.5} width={Math.max(x(start + bin) - x(start) - 1, 1)} y={58 - (n / maxCount) * 46}
+          height={(n / maxCount) * 46} className={start + bin <= p.mean ? 'ic-fleet below' : 'ic-fleet'} />
+      ))}
+      <rect x={x(p.pi[0])} width={x(p.pi[1]) - x(p.pi[0])} y={70} height={14} className="ic-pi" />
+      <rect x={x(p.ci[0])} width={Math.max(x(p.ci[1]) - x(p.ci[0]), 2)} y={90} height={14} className="ic-ci" />
+      <line x1={x(p.mean)} x2={x(p.mean)} y1={8} y2={108} className="ic-point" />
+      <line x1={8} x2={W - 8} y1={112} y2={112} className="ic-axis" />
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={x(t)} x2={x(t)} y1={112} y2={116} className="ic-axis" />
+          <text x={x(t)} y={128} className="ic-tick">{t}</text>
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 export function ResultCard(props: {
   prediction: Prediction
   model: ExportedModel
+  fleet: number[]
   models: ModelName[]
   onModel: (m: ModelName) => void
 }) {
   const { prediction: p, model } = props
+  const sigma = Math.sqrt(model.sigma2)
+  const halfCi = (p.ci[1] - p.ci[0]) / 2
+  const halfPi = (p.pi[1] - p.pi[0]) / 2
   return (
     <section className="hud card" aria-labelledby="result-title">
       <div className="card-head">
@@ -47,6 +84,33 @@ export function ResultCard(props: {
           <dd>{Math.round(p.percentile * 100)}% đội xe 2014</dd>
         </div>
       </dl>
+      <figure className="interval">
+        <IntervalChart p={p} fleet={props.fleet} />
+        <figcaption className="interval-legend mono">
+          <span><i className="key key-point" /> ước lượng {fmt(p.mean, 1)}</span>
+          <span><i className="key key-ci" /> KTC 95% (trung bình)</span>
+          <span><i className="key key-pi" /> KDĐ 95% (một chiếc)</span>
+          <span><i className="key key-fleet" /> đội xe 2014 (g/km)</span>
+        </figcaption>
+      </figure>
+      <div className="interval-notes">
+        <p>
+          <b className="accent-cyan">Khoảng tin cậy 95% cho trung bình</b> = ŷ ± t·σ̂·√h₀ = {fmt(p.ci[0], 1)} – {fmt(p.ci[1], 1)} g/km
+          (±{fmt(halfCi, 1)}). Nếu thu thập lại dữ liệu và khớp lại mô hình nhiều lần, khoảng 95% số khoảng dựng theo cách này
+          chứa CO₂ trung bình thật của mọi xe có cấu hình này. Độ rộng tỉ lệ với √h₀ (leverage h₀ = {fmt(p.leverage, 3)}): cấu
+          hình càng gần dữ liệu huấn luyện thì khoảng càng hẹp.
+        </p>
+        <p>
+          <b className="accent-orange">Khoảng dự đoán 95% cho một chiếc</b> = ŷ ± t·σ̂·√(1 + h₀) = {fmt(p.pi[0], 1)} –{' '}
+          {fmt(p.pi[1], 1)} g/km (±{fmt(halfPi, 1)}). Rộng hơn khoảng tin cậy vì cộng thêm biến động giữa từng chiếc xe quanh
+          mức trung bình (σ̂ = {fmt(sigma, 1)} g/km).
+        </p>
+        <p className="muted">
+          Khoảng tin cậy không có nghĩa “95% xác suất trung bình thật nằm trong khoảng này”; đó là cách đọc credible interval
+          của Bayes. Hai khoảng giả định phương sai sai số không đổi, trong khi phần dư thực tế có phương sai tăng theo mức CO₂,
+          nên với xe phát thải cao khoảng dự đoán có thể hẹp hơn thực tế.
+        </p>
+      </div>
       {p.extrapolating && (
         <p className="warn" role="status">
           Cấu hình nằm xa dữ liệu huấn luyện (leverage {fmt(p.leverage, 3)} &gt; {fmt(model.leverage_limit, 3)}): con số là ngoại
