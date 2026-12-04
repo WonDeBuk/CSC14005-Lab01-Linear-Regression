@@ -4,9 +4,20 @@
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[a4paper,top=2.1cm,bottom=2.1cm,left=2.1cm,right=2.1cm]{geometry}
-\usepackage[T5]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+% pdfLaTeX: tiếng Việt bằng vntex T5. XeTeX/LuaTeX (trình biên dịch của Oleafly) đọc UTF-8 trực tiếp,
+% dùng mã hoá TU mặc định (Latin Modern OpenType có đủ dấu tiếng Việt); T5 ở đó làm mất dấu.
+\ifPDFTeX
+  \usepackage[T5]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
 \usepackage[vietnamese]{babel}
+\ifPDFTeX\else
+  % Khi đổi ngôn ngữ (cả khi đọc mục lục), babel-vietnamese chuyển sang T5 và babel trả về OT1
+  % (không có fontspec); trên XeTeX/LuaTeX giữ nguyên TU.
+  \DeclareRobustCommand{\viettext}{}
+  \AtBeginDocument{\gdef\latinencoding{TU}}
+\fi
 
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
@@ -21,6 +32,7 @@
 \input{figures/tikz/style.tex}   % pgfplots charts; data from scripts/plot_data.py
 \usepackage{icomma}
 \usepackage{url}
+\usepackage{newunicodechar}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{hyperref}
 
@@ -56,17 +68,17 @@
 
 \graphicspath{{figures/}}
 
-% Khai báo ký tự Unicode dùng trong các bảng sinh tự động (pdfLaTeX T5)
-\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
-\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
-\DeclareUnicodeCharacter{00B1}{\ensuremath{\pm}}
-\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
-\DeclareUnicodeCharacter{00B2}{\ensuremath{^2}}
-\DeclareUnicodeCharacter{2082}{\textsubscript{2}}
-\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
-\DeclareUnicodeCharacter{03C4}{\ensuremath{\tau}}
-\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
-\DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
+% Khai báo ký tự Unicode dùng trong các bảng sinh tự động (newunicodechar chạy được trên mọi engine)
+\newunicodechar{−}{\ensuremath{-}}
+\newunicodechar{→}{\ensuremath{\rightarrow}}
+\newunicodechar{±}{\ensuremath{\pm}}
+\newunicodechar{×}{\ensuremath{\times}}
+\newunicodechar{²}{\ensuremath{^2}}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{λ}{\ensuremath{\lambda}}
+\newunicodechar{τ}{\ensuremath{\tau}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{≥}{\ensuremath{\ge}}
 
 % Nạp toàn bộ số liệu đã kiểm chứng từ scripts/analyze.py
 \input{tables/numbers.tex}
