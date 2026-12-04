@@ -32,6 +32,7 @@ def export_model(name: str, ds) -> dict:
     return {
         "name": name,
         "description": MODELS[name].description,
+        "n_train": n,
         "features": ["(intercept)", *prep.get_feature_names_out().tolist()],
         "coef": np.r_[model.named_steps["model"].intercept_, model.named_steps["model"].coef_].round(6).tolist(),
         "xtx_inv": np.linalg.inv(X.T @ X).tolist(),

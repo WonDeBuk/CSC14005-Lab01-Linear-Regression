@@ -1,15 +1,15 @@
 """Full reproducible statistical analysis for CSC14005 Lab 01 (Linear Regression).
 
 Run:
-    .venv/bin/python analysis/analyze.py
+    .venv/bin/python scripts/analyze.py
 
 Outputs:
-    - analysis/out/results.json          (complete numerical record)
-    - analysis/out/cv_folds.csv          (10-fold CV RMSE per model)
-    - analysis/out/prior_sensitivity.csv (Bayesian prior sensitivity n=854 vs n=40)
-    - analysis/out/ridge_path.csv        (Ridge CV RMSE and coefficients vs lambda)
-    - analysis/out/bias_variance.csv     (Bootstrap B=200 Bias^2-Variance decomposition)
-    - analysis/out/robustness.json       (Split ratio & Gaussian noise sensitivity)
+    - scripts/out/results.json          (complete numerical record)
+    - scripts/out/cv_folds.csv          (10-fold CV RMSE per model)
+    - scripts/out/prior_sensitivity.csv (Bayesian prior sensitivity n=854 vs n=40)
+    - scripts/out/ridge_path.csv        (Ridge CV RMSE and coefficients vs lambda)
+    - scripts/out/bias_variance.csv     (Bootstrap B=200 Bias^2-Variance decomposition)
+    - scripts/out/robustness.json       (Split ratio & Gaussian noise sensitivity)
     - report/tables/*.tex                       (publication-ready LaTeX tables)
     - report/tables/numbers.tex                 (\\newcommand macros for every reported number)
 
@@ -45,14 +45,14 @@ from statsmodels.stats.stattools import jarque_bera
 from linreg import config
 from linreg.bayes import NIGRegression
 from linreg.data import load_dataset, load_frame
-from linreg.evaluate import cv_rmse_folds, nadeau_bengio_test
+from linreg.evaluate import coverage_by_quartile, cv_rmse_folds, holm_adjust, nadeau_bengio_test
 from linreg.features import BODY_GROUPS, BODY_LABELS, FUEL_LABELS, TRANS_LABELS
 from linreg.inference import fit_ols, partial_f_test
 from linreg.models import MODELS, build_model
 from linreg.train import train_all
 
 ROOT = config.ROOT
-OUT = ROOT / "analysis" / "out"
+OUT = ROOT / "scripts" / "out"
 TABLES = config.REPORT_DIR / "tables"
 TARGET = config.DATASET["target"]
 SEED = config.RANDOM_STATE
@@ -120,6 +120,9 @@ vc_counts = raw["VEHICLECLASS"].value_counts()
 macro("nSparseClasses", str(int((vc_counts < 15).sum())))
 macro("minClassCount", str(int(vc_counts.min())))
 macro("maxClassCount", str(int(vc_counts.max())))
+for cls, key in [("COMPACT", "nCompact"), ("MINIVAN", "nMinivan"),
+                 ("PICKUP TRUCK - SMALL", "nPickupSmall"), ("SPECIAL PURPOSE VEHICLE", "nSpecialPurpose")]:
+    macro(key, str(int(vc_counts[cls])))
 macro("coMean", vn(y.mean(), 1))
 macro("coMedian", vn(y.median(), 0))
 macro("coSd", vn(y.std(ddof=1), 1))
@@ -392,6 +395,10 @@ for a, b, _ in nb_pairs:
     r["wilcoxon_p"] = float(w_p)
     nb[f"{a} vs {b}"] = r
 
+# Holm adjustment over the family of CV comparisons above (FWER <= alpha)
+for key, p_holm in zip(nb, holm_adjust([v["p"] for v in nb.values()])):
+    nb[key]["p_holm"] = float(p_holm)
+
 merged_test_rows = []
 for new_m, base_m, label in nb_pairs:
     ft = ftest_map.get((base_m, new_m))
@@ -399,17 +406,22 @@ for new_m, base_m, label in nb_pairs:
     v = nb[f"{new_m} vs {base_m}"]
     merged_test_rows.append(
         f"{base_m} $\\to$ {new_m} & {tex_text(label)} & {f_cell} & "
-        f"{vn(v['mean_diff'], 2)} & {pval(v['p'])} & {pval(v['wilcoxon_p'])} \\\\"
+        f"{vn(v['mean_diff'], 2)} & {pval(v['p'])} & {pval(v['p_holm'])} & {pval(v['wilcoxon_p'])} \\\\"
     )
 (TABLES / "model-tests.tex").write_text(
-    "\\begin{tabular}{@{}l >{\\raggedright\\arraybackslash}p{4.3cm} r r r r@{}}\n\\toprule\n"
-    "Cặp mô hình & Thay đổi & $F$ ($p$) & $\\overline{\\Delta\\text{RMSE}}$ & $p$ (NB) & $p$ (Wilcox.) \\\\\n\\midrule\n"
+    "\\begin{tabular}{@{}l >{\\raggedright\\arraybackslash}p{3.9cm} r r r r r@{}}\n\\toprule\n"
+    "Cặp mô hình & Thay đổi & $F$ ($p$) & $\\overline{\\Delta\\text{RMSE}}$ & $p$ (NB) & $p$ (NB, Holm) & $p$ (Wilcox.) \\\\\n\\midrule\n"
     + "\n".join(merged_test_rows)
     + "\n\\bottomrule\n\\end{tabular}\n"
 )
 macro("nbThreeTwoP", pval(nb["M3 vs M2"]["p"]))
 macro("nbThreeTwoDiff", vn(nb["M3 vs M2"]["mean_diff"], 2))
 macro("nbHybridP", pval(nb["M3h vs M3"]["p"]))
+macro("nbHybridPHolm", pval(nb["M3h vs M3"]["p_holm"]))
+macro("nbThreeTwoPHolm", pval(nb["M3 vs M2"]["p_holm"]))
+macro("nbInterPHolm", pval(nb["M8b vs M3h"]["p_holm"]))
+macro("nbFamilySize", str(len(nb)))
+macro("nbNSigHolm", str(sum(v["p_holm"] < config.ALPHA for v in nb.values())))
 macro("nbHybridDiff", vn(nb["M3h vs M3"]["mean_diff"], 2))
 macro("nbInterP", pval(nb["M8b vs M3h"]["p"]))
 macro("nbInterWilcoxP", pval(nb["M8b vs M3h"]["wilcoxon_p"]))
@@ -500,6 +512,7 @@ ci1 = m1.conf_int().loc["ENGINESIZE"]
 macro("slopeOneLo", vn(ci1[0], 2))
 macro("slopeOneHi", vn(ci1[1], 2))
 macro("tOne", vn(m1.tvalues["ENGINESIZE"], 1))
+macro("pOne", pval(m1.pvalues["ENGINESIZE"]))
 macro("rtwoTrainOne", vn(m1.rsquared, 3))
 
 names = ["(intercept)", *prep_h.get_feature_names_out()]
@@ -573,6 +586,8 @@ macro("bEEightyFiveAbs", vn(abs(coef["FUELTYPE_E"]), 1))
 macro("bEEightyFiveLo", vn(ci_hc3["FUELTYPE_E"][0], 1))
 macro("bEEightyFiveHi", vn(ci_hc3["FUELTYPE_E"][1], 1))
 macro("bPremium", vn(coef["FUELTYPE_Z"], 1))
+macro("pPremium", pval(p_hc3["FUELTYPE_Z"]))
+macro("pEEightyFive", pval(p_hc3["FUELTYPE_E"]))
 macro("bDiesel", vn(coef["FUELTYPE_D"], 1))
 macro("pDiesel", pval(p_hc3["FUELTYPE_D"]))
 macro("bMidlarge", vn(coef["BODY_midlarge"], 1))
@@ -656,20 +671,13 @@ for tag, make_q, model_q in [
 
 # Prediction interval 95% coverage on test set
 pi = ols.get_prediction(Xh_te).conf_int(obs=True, alpha=0.05)
-inside = (yh_te >= pi[:, 0]) & (yh_te <= pi[:, 1])
-macro("piCover", vn(inside.mean() * 100, 1))
+inside, qs, cover_all, cover_q = coverage_by_quartile(yh_te, pi[:, 0], pi[:, 1])
+macro("piCover", vn(cover_all * 100, 1))
 macro("piInCount", str(int(inside.sum())))
-qs = np.quantile(yh_te, [0.25, 0.5, 0.75])
 macro("piQThreeTest", vn(qs[2], 0))
-q_masks = [
-    yh_te < qs[0],
-    (yh_te >= qs[0]) & (yh_te < qs[1]),
-    (yh_te >= qs[1]) & (yh_te < qs[2]),
-    yh_te >= qs[2],
-]
-for qi, mask in enumerate(q_masks, 1):
-    macro(f"piCoverQ{['One', 'Two', 'Three', 'Four'][qi - 1]}", vn(inside[mask].mean() * 100, 1))
-macro("piCoverTop", vn(inside[q_masks[3]].mean() * 100, 1))
+for name, c in zip(["One", "Two", "Three", "Four"], cover_q):
+    macro(f"piCoverQ{name}", vn(c * 100, 1))
+macro("piCoverTop", vn(cover_q[3] * 100, 1))
 
 # =========================================================================
 # 6. E85 & Simpson's Paradox + Bayesian Prior Sensitivity
@@ -683,7 +691,9 @@ macro("meanDiffEX", vn(means.loc["E", "mean"] - means.loc["X", "mean"], 1))
 anova = stats.f_oneway(*[g[TARGET].to_numpy() for _, g in df.groupby("FUELTYPE")])
 macro("anovaF", vn(anova.statistic, 2))
 macro("anovaP", pval(anova.pvalue))
-macro("anovaDfTwo", str(len(df) - 4))
+n_fuel = df["FUELTYPE"].nunique()
+macro("anovaDfOne", str(n_fuel - 1))
+macro("anovaDfTwo", str(len(df) - n_fuel))
 eng_by_fuel = df.groupby("FUELTYPE")["ENGINESIZE"].mean()
 macro("engE", vn(eng_by_fuel["E"], 2))
 macro("engX", vn(eng_by_fuel["X"], 2))
@@ -823,7 +833,7 @@ assert np.allclose(p_check1, p_check2, atol=1e-12)
 # =========================================================================
 macro("nMacros", str(len(macros) + 1))
 (TABLES / "numbers.tex").write_text(
-    "% Generated by analysis/analyze.py. Do not edit by hand.\n"
+    "% Generated by scripts/analyze.py. Do not edit by hand.\n"
     + "\n".join(f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in sorted(macros.items()))
     + "\n"
 )

@@ -123,7 +123,7 @@ function Dashboard({ bundle }: { bundle: ModelBundle }) {
         <nav aria-label="Liên kết" className="topnav mono">
           <a href={REPO}>Mã nguồn</a>
           <a href={`${REPO}/blob/main/data/README.md`}>Dữ liệu</a>
-          <a href={`${REPO}/blob/main/docs/decisions.md`}>Quyết định</a>
+          <a href={`${REPO}/blob/main/report/main.tex`}>Báo cáo</a>
         </nav>
       </header>
 
@@ -136,7 +136,7 @@ function Dashboard({ bundle }: { bundle: ModelBundle }) {
             Mô hình xe 3D: mỗi thông số ứng với một bộ phận, <span className="accent-cyan">lượng khói xả biểu diễn CO₂ dự đoán</span>
           </h1>
           <p className="lede">
-            Mô hình {model.name} học từ 1.067 xe hạng nhẹ Canada năm 2014 và tính lượng CO₂ (g/km) ngay trên trình duyệt. Đổi
+            Mô hình {model.name} khớp trên {fmt(model.n_train)} xe train (trong {fmt(bundle.fleet.length)} xe hạng nhẹ Canada năm 2014) và tính lượng CO₂ (g/km) ngay trên trình duyệt. Đổi
             một thông số: bộ phận đó sáng lên, camera bay tới, nhãn nổi báo CO₂ tăng hay giảm bao nhiêu gam. Dưới sàn là cả đội
             xe 2014 cuộn thành vòng đo, dải cam là khoảng dự đoán 95%.
           </p>

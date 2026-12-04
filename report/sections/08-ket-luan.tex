@@ -18,7 +18,8 @@ Quá trình thực nghiệm ghi nhận năm hạn chế chính:
   \item \textbf{Phạm vi thời gian:} dữ liệu chỉ gồm xe năm 2014, chưa phản ánh xe điện/plug-in hybrid và công nghệ động cơ mới.
   \item \textbf{Cấu trúc phụ thuộc:} \nPairs{} cặp xe flex-fuel xuất hiện hai lần vi phạm một phần giả thiết độc lập giữa các quan sát và có thể tách qua hai phía train/test.
   \item \textbf{Độ phủ KDĐ ở vùng cao:} phương sai thay đổi khiến độ phủ KDĐ 95\% ở Q4 tụt xuống \piCoverQFour\% dù HC3/bootstrap đã hiệu chỉnh suy diễn $\hat\beta$.
-  \item \textbf{Kiểm định sau chọn biến:} tương tác của M8b được chọn trên tập train nên $p$ lạc quan; kiểm định Nadeau--Bengio trên CV cho $p = \nbInterP$.
+% TODO(review): cân nhắc thêm kết quả kiểm tra lại trên tập test (notebooks/02_models.ipynb, mục 9): hệ số E85 chỉ trên test có p ≈ 0,056; tương tác bán tải và hybrid của M8b không lặp lại (chỉ tương tác van lặp lại).
+  \item \textbf{Kiểm định sau chọn biến:} tương tác của M8b được chọn trên tập train nên $p$ lạc quan; kiểm định Nadeau--Bengio trên CV cho $p = \nbInterP$ ($\nbInterPHolm$ sau hiệu chỉnh Holm).
   \item \textbf{Bản chất tương quan:} hệ số phản ánh liên hệ thống kê từ bảng xếp hạng chuẩn hóa, không phải kết luận nhân quả thực nghiệm.
 \end{itemize}
 

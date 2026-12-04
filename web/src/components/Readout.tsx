@@ -49,7 +49,7 @@ export function ResultCard(props: {
       </dl>
       {p.extrapolating && (
         <p className="warn" role="status">
-          Cấu hình nằm xa dữ liệu huấn luyện (đòn bẩy {fmt(p.leverage, 3)} &gt; {fmt(model.leverage_limit, 3)}): con số là ngoại
+          Cấu hình nằm xa dữ liệu huấn luyện (leverage {fmt(p.leverage, 3)} &gt; {fmt(model.leverage_limit, 3)}): con số là ngoại
           suy.
         </p>
       )}

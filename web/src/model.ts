@@ -25,6 +25,8 @@ export interface ExportedModel {
   sigma2: number
   t_crit: number
   leverage_limit: number
+  /** Number of training cars the model was fitted on. */
+  n_train: number
   metrics: Record<'MAE' | 'RMSE' | 'R2' | 'CV_RMSE_mean' | 'CV_RMSE_std', number>
 }
 

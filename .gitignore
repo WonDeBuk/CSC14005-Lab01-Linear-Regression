@@ -16,7 +16,7 @@ data/raw/*
 !data/raw/FuelConsumptionCo2.csv
 models/
 *.joblib
-analysis/out/
+scripts/out/
 
 # LaTeX build files and compiled PDF
 main.pdf
@@ -46,3 +46,6 @@ Thumbs.db
 *.tfstate
 *.tfstate.*
 *.tfplan
+
+# Oleafly editor project file (local only)
+project.json

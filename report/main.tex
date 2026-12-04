@@ -1,6 +1,6 @@
 % Báo cáo Đồ án Lab 01 - Linear Regression (CSC14005 - Nhập môn học máy)
 % Biên dịch bằng pdfLaTeX qua latexmk (xem latexmkrc).
-% Mọi số liệu trong bài được nạp tự động từ tables/numbers.tex (do analysis/analyze.py sinh).
+% Mọi số liệu trong bài được nạp tự động từ tables/numbers.tex (do scripts/analyze.py sinh).
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[a4paper,top=2.1cm,bottom=2.1cm,left=2.1cm,right=2.1cm]{geometry}
@@ -18,7 +18,7 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{tikz}
-\input{figures/tikz/style.tex}   % pgfplots charts; data from analysis/plot_data.py
+\input{figures/tikz/style.tex}   % pgfplots charts; data from scripts/plot_data.py
 \usepackage{icomma}
 \usepackage{url}
 \usepackage[numbers,sort&compress]{natbib}
@@ -68,7 +68,7 @@
 \DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
 \DeclareUnicodeCharacter{2265}{\ensuremath{\ge}}
 
-% Nạp toàn bộ số liệu đã kiểm chứng từ analysis/analyze.py
+% Nạp toàn bộ số liệu đã kiểm chứng từ scripts/analyze.py
 \input{tables/numbers.tex}
 \newcommand{\COtwo}{CO\textsubscript{2}}
 

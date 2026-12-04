@@ -1,61 +1,83 @@
-# CSC14005 — Lab 01: Linear Regression
+# Ước tính phát thải CO₂ của xe hạng nhẹ bằng hồi quy tuyến tính
 
-Ước tính lượng phát thải CO₂ (g/km) của xe hạng nhẹ từ thông số thiết kế bằng hồi quy tuyến tính, theo cả hai trường phái Frequentist và Bayesian. Đồ án môn Nhập môn học máy (CSC14005), Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM.
+[![CI](https://github.com/WonDeBuk/CSC14005-Lab01-Linear-Regression/actions/workflows/ci.yml/badge.svg)](https://github.com/WonDeBuk/CSC14005-Lab01-Linear-Regression/actions/workflows/ci.yml)
 
-- Yêu cầu đề bài: [docs/requirements.md](docs/requirements.md)
-- Quyết định đã có và việc còn mở: [docs/decisions.md](docs/decisions.md)
-- Dữ liệu: [data/README.md](data/README.md)
-- Hướng dẫn cho AI agent và quy ước code: [AGENTS.md](AGENTS.md)
-- Moodboard phân tích của nhóm: [artifact](https://claude.ai/artifact/95knfAAW2ceeRQWnin9HKj)
-- **Ứng dụng đang chạy: [CO₂ Studio](https://d1dts9wd5j3er9.cloudfront.net)**
+Đồ án Lab 01 môn **Nhập môn học máy (CSC14005)**, Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM.
 
-## Tech stack
+Dự án dự đoán lượng phát thải CO₂ (g/km) của xe hạng nhẹ **chỉ từ thông số thiết kế**: dung tích động cơ, số xi-lanh, nhiên liệu, nhóm thân xe, hộp số và hệ truyền động hybrid. Hồi quy tuyến tính được trình bày theo cả hai trường phái **Frequentist** (OLS, sai số chuẩn HC3, kiểm định t/F, t-test Nadeau–Bengio với hiệu chỉnh Holm) và **Bayesian** (hồi quy liên hợp Normal–Inverse-Gamma, credible interval, độ nhạy prior).
 
-| Phần | Công nghệ |
-|------|-----------|
-| Phân tích, mô hình, kiểm định | Python 3.12, pandas, scikit-learn, statsmodels, SciPy, pytest |
-| Ứng dụng web | React 19, TypeScript, Vite, three.js, mẫu xe Kenney Car Kit (CC0) |
-| Hạ tầng | Terraform, AWS S3 (riêng tư) + CloudFront (Origin Access Control, HTTPS) |
-| Báo cáo | LaTeX (pdfLaTeX qua latexmk, tiếng Việt bằng vntex) |
-| CI | GitHub Actions: pytest, build web, `terraform validate` |
+| | |
+|---|---|
+| Báo cáo | [`report/`](report/), biên dịch bằng `make report` |
+| Ứng dụng | **[CO₂ Studio](https://d1dts9wd5j3er9.cloudfront.net)** ([`web/`](web/)) |
+| Dữ liệu | [`data/raw/FuelConsumptionCo2.csv`](data/raw/FuelConsumptionCo2.csv), mô tả ở [`data/README.md`](data/README.md) |
+| Notebook | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), [`notebooks/02_models.ipynb`](notebooks/02_models.ipynb) |
 
-Mô hình chạy ngay trên trình duyệt từ `web/public/model.json`, nên ứng dụng không cần máy chủ hay API.
+## Kết quả chính
 
-## Thành viên
+Chia dữ liệu 854 xe train và 213 xe test (`default_rng(42)`); CV 10-fold trên tập train. Mọi mô hình tuyến tính theo tham số.
 
-GVHD: Thầy Bùi Tiến Lên, Thầy Võ Nhật Tân.
+| Mã | Mô hình | Số tham số | RMSE CV (g/km) | RMSE test (g/km) | R² test |
+|----|---------|-----------:|---------------:|-----------------:|--------:|
+| M1 | Hồi quy đơn theo dung tích động cơ | 2 | 30,16 ± 2,75 | 33,01 | 0,758 |
+| M2 | M1 + số xi-lanh | 3 | 29,63 ± 2,69 | 32,46 | 0,766 |
+| M3 | M2 + nhiên liệu, nhóm thân xe, hộp số | 16 | 23,80 ± 2,08 | 25,29 | 0,858 |
+| M3h | M3 + cờ hybrid | 17 | 22,56 ± 2,29 | 24,08 | 0,871 |
+| M4 | M3 + dung tích², dung tích × (diesel, E85) | 19 | 23,80 ± 2,12 | 25,43 | 0,856 |
+| M4log | M4 trên log(CO₂), đổi ngược bằng Duan smearing | 19 | 23,76 ± 2,15 | 25,37 | 0,857 |
+| M5 | Ridge trên biến M4 (λ = 3) | 19 | 23,80 ± 2,10 | 25,38 | 0,857 |
+| M6 | Bayesian Normal–Inverse-Gamma trên biến M3h | 17 | 22,56 ± 2,29 | 24,08 | 0,871 |
+| M8b | M3h + dung tích × (bán tải, van, hybrid) | 20 | 21,61 ± 2,29 | 22,61 | 0,886 |
 
-| MSSV | Họ tên | Mô hình phụ trách |
-|------|--------|-------------------|
-| 24127020 | Nguyễn Thành Đạt | |
-| 24127039 | Phan Quang Hiệp | |
-| 24127183 | Trần Duy Khang | |
-| 24127500 | Nguyễn Đại Phúc | |
-| 24127508 | Lê Nho Duy Phước | |
+Mốc phi tuyến Gaussian Process (chỉ để so sánh) đạt RMSE test 22,16 g/km. Bốn cột `FUELCONSUMPTION_*` bị loại vì CO₂ được quy đổi trực tiếp từ chúng (data leakage, R² ≈ 1). `pytest` khoá các số trong bảng trên.
+
+## Cấu trúc repo
+
+```
+├── data/raw/              # dữ liệu gốc (1.067 xe, Canada 2014) và mô tả
+├── notebooks/             # 01_eda: phân tích khám phá; 02_models: xây dựng và đánh giá mô hình
+├── src/linreg/            # package Python: cấu hình, đặc trưng, mô hình, Bayes, suy diễn, đánh giá
+├── scripts/               # analyze.py: sinh bảng và macro số liệu; plot_data.py: dữ liệu biểu đồ
+├── tests/                 # kiểm tra pipeline và kết quả tham chiếu
+├── report/                # báo cáo LaTeX (sections/, figures/, tables/, references.bib)
+├── web/                   # ứng dụng CO₂ Studio: React + TypeScript + three.js
+├── infra/                 # Terraform: S3 riêng tư + CloudFront
+├── Makefile               # các lệnh tái lập kết quả
+└── requirements.txt       # môi trường Python
+```
 
 ## Cài đặt
+
+Yêu cầu Python ≥ 3.10. Muốn biên dịch báo cáo cần TeX Live (pdfLaTeX, gói `vntex`); muốn chạy ứng dụng cần Node.js 22.
 
 ```bash
 git clone https://github.com/WonDeBuk/CSC14005-Lab01-Linear-Regression.git
 cd CSC14005-Lab01-Linear-Regression
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-pytest -q
+make install                                         # hoặc: pip install -r requirements.txt
+make test
 ```
 
-## Sử dụng
+## Tái lập kết quả
 
-```bash
-python -m linreg.train        # huấn luyện 9 mô hình, tạo models/ (không commit) với metrics.csv và hệ số
-python -m linreg.export_web   # xuất hệ số M3h, M8b cho ứng dụng web
-```
+| Lệnh | Việc làm |
+|------|----------|
+| `make test` | Chạy test, kiểm tra kết quả tham chiếu |
+| `make train` | Huấn luyện 9 mô hình, ghi `models/` (không commit) |
+| `make analyze` | Chạy lại toàn bộ kiểm định, sinh `report/tables/*.tex` và `numbers.tex` |
+| `make figures` | Sinh dữ liệu biểu đồ vào `report/figures/data/` |
+| `make report` | Biên dịch `report/main.pdf` |
+| `make notebooks` | Chạy lại hai notebook (khoảng 10 phút) |
+| `make all` | `test` → `analyze` → `figures` → `report` |
 
-Kiểm định (Frequentist, sai số chuẩn HC3) trên tập train:
+Mọi số trong báo cáo được nạp từ macro trong `report/tables/numbers.tex`, không gõ tay; mọi thứ ngẫu nhiên dùng seed 42.
+
+Ví dụ suy diễn trên tập train (OLS, sai số chuẩn HC3):
 
 ```python
 import pandas as pd
 from linreg.data import load_dataset
-from linreg.inference import fit_ols, partial_f_test, residual_diagnostics
+from linreg.inference import fit_ols, partial_f_test
 
 ds = load_dataset()
 train = pd.concat([ds.X_train, ds.y_train], axis=1)
@@ -63,66 +85,48 @@ print(fit_ols(train, "M3h").summary())        # t-test từng hệ số, KTC 95%
 print(partial_f_test(train, "M3", "M3h"))     # F từng phần cho mô hình lồng nhau
 ```
 
-## Ứng dụng web: CO₂ Studio
+## Ứng dụng CO₂ Studio
 
-Ứng dụng xe 3D (React + TypeScript + three.js) trong [`web/`](web/). Chọn thân xe, động cơ, nhiên liệu, hộp số và hybrid; mô hình M3h hoặc M8b tính CO₂ ngay trên trình duyệt, kèm khoảng tin cậy và khoảng dự đoán 95%, vị trí trong đội xe 2014 và phần đóng góp của từng yếu tố. Mẫu xe: [Kenney Car Kit](https://kenney.nl/assets/car-kit) (CC0).
+Người dùng chọn thân xe, dung tích, số xi-lanh, nhiên liệu, hộp số và hybrid. Mô hình M3h hoặc M8b tính CO₂ ngay trên trình duyệt, kèm khoảng tin cậy và khoảng dự đoán 95%, R² và RMSE của mô hình, vị trí trong đội xe 2014, phần đóng góp của từng yếu tố và cảnh báo ngoại suy. Hệ số được xuất từ Python bằng `make export` vào `web/public/model.json`, nên ứng dụng không cần máy chủ.
 
 ```bash
-cd web && npm install && npm run dev
+make export && cd web && npm install && npm run dev
 ```
 
-### Triển khai lên AWS
-
-Hạ tầng viết bằng Terraform trong [`infra/`](infra/): bucket S3 riêng tư, CloudFront với Origin Access Control, header bảo mật, và upload toàn bộ `web/dist`. File JS/CSS có hash trong tên nên được cache một năm; các file còn lại luôn kiểm tra lại, nên không cần xoá cache CloudFront sau mỗi lần cập nhật.
+Triển khai lên AWS bằng Terraform trong [`infra/`](infra/): bucket S3 riêng tư, CloudFront với Origin Access Control và HTTPS.
 
 ```bash
-aws login --region ap-southeast-1             # hoặc aws configure sso
-python -m linreg.export_web && (cd web && npm ci && npm run build)
+make web
 cd infra && terraform init && terraform apply
-terraform destroy                             # xoá toàn bộ khi không dùng nữa
 ```
 
-State của Terraform nằm cục bộ trong `infra/` (không commit). Chỉ người triển khai giữ state; muốn cả nhóm cùng triển khai thì chuyển sang backend S3.
+## Bài nộp
 
-## Mô hình
+| Hạng mục | Vị trí |
+|----------|--------|
+| Dữ liệu | [`data/raw/`](data/raw/) (nguồn: Natural Resources Canada, Open Government Licence – Canada) |
+| Mã nguồn | repo này (public) |
+| Môi trường | [`requirements.txt`](requirements.txt), [`web/package.json`](web/package.json) |
+| Báo cáo PDF | `report/main.pdf` (biên dịch bằng `make report`) |
+| Video demo ứng dụng | link trong chương 7 của báo cáo |
 
-Tên mô hình theo mục 09 của moodboard. Định nghĩa trong [`src/linreg/models.py`](src/linreg/models.py); mọi mô hình tuyến tính theo tham số. M7 (rò rỉ qua mức tiêu thụ nhiên liệu) bị loại có chủ đích. Kết quả từ `python -m linreg.train` (chia 854/213 bằng `default_rng(42)`, CV 10-fold trên tập train) khớp từng số với moodboard; `pytest` khoá các số này.
+## Thành viên
 
-| Mã | Mô hình | Số tham số | RMSE CV (g/km) | RMSE test (g/km) | R² test |
-|----|---------|-----------:|---------------:|-----------------:|--------:|
-| M1 | Hồi quy đơn theo dung tích động cơ (mốc) | 2 | 30,16 ± 2,75 | 33,01 | 0,758 |
-| M2 | M1 + số xi-lanh | 3 | 29,63 ± 2,69 | 32,46 | 0,766 |
-| M3 | M2 + nhiên liệu, nhóm thân xe, hộp số | 16 | 23,80 ± 2,08 | 25,29 | 0,858 |
-| M3h | M3 + cờ HYBRID (đã sửa nhãn, tức M3h′ ở mục 12) | 17 | 22,56 ± 2,29 | 24,08 | 0,871 |
-| M4 | M3 + dung tích², dung tích × (diesel, E85) | 19 | 23,80 ± 2,12 | 25,43 | 0,856 |
-| M4log | M4 trên log(CO₂), đổi ngược bằng smearing của Duan | 19 | 23,76 ± 2,15 | 25,37 | 0,857 |
-| M5 | Ridge trên biến M4, λ = 3 (cầu nối: MAP với prior Gauss) | 19 | 23,80 ± 2,10 | 25,38 | 0,857 |
-| M6 | Bayesian Normal-Inverse-Gamma trên biến M3h, prior yếu | 17 | 22,56 ± 2,29 | 24,08 | 0,871 |
-| M8b | M3h + dung tích × (bán tải, van, hybrid) | 20 | 21,61 ± 2,29 | 22,61 | 0,886 |
+Giảng viên hướng dẫn: Thầy Bùi Tiến Lên, Thầy Võ Nhật Tân.
 
-## Cấu trúc thư mục
+| MSSV | Họ tên | Mô hình phụ trách |
+|------|--------|-------------------|
+| 24127020 | Nguyễn Thành Đạt | M1, M2 |
+| 24127039 | Phan Quang Hiệp | M3, M3h |
+| 24127183 | Trần Duy Khang | M4, M4log |
+| 24127500 | Nguyễn Đại Phúc | M5 |
+| 24127508 | Lê Nho Duy Phước | M6, M8b |
 
-```
-├── report/              # báo cáo LaTeX (pdfLaTeX: cd report && latexmk main.tex)
-│   ├── main.tex
-│   ├── references.bib
-│   ├── sections/          # 8 chương báo cáo
-│   ├── figures/           # biểu đồ pgfplots (tikz/, data/) và ảnh báo cáo
-│   └── tables/            # bảng LaTeX và numbers.tex sinh tự động
-├── analysis/              # analyze.py (bảng + macro số liệu), plot_data.py (dữ liệu pgfplots)
-├── src/linreg/            # config, features, data, models, bayes, inference, evaluate, train
-├── tests/                 # kiểm tra pipeline
-├── notebooks/             # EDA và thí nghiệm
-├── data/raw/              # FuelConsumptionCo2.csv (1.067 xe, 2014)
-├── docs/                  # đề bài, quyết định của nhóm
-├── web/                   # CO₂ Studio: React + TypeScript + three.js
-└── infra/                 # Terraform: S3 + CloudFront
-```
+## Sử dụng công cụ AI
 
-## Làm việc nhóm với AI
+Nhóm dùng AI coding agent (Claude Code) để hỗ trợ viết code và soạn nháp. Quy tắc làm việc với AI nằm trong [`AGENTS.md`](AGENTS.md): AI không tự viết hoàn chỉnh phần phân tích, diễn giải hay kết luận; thành viên nhóm kiểm tra và viết lại các phần này; không bịa số liệu hay trích dẫn.
 
-Repo được thiết kế để các thành viên dùng AI coding agent (Claude Code, Codex, Copilot, Cursor, …). Agent đọc [`AGENTS.md`](AGENTS.md) (Claude Code đọc qua `CLAUDE.md`), trong đó có bối cảnh đồ án và các quy tắc của đề bài về sử dụng AI. Tóm tắt:
+## Nguồn dữ liệu và giấy phép
 
-- AI hỗ trợ viết code và soạn nháp; **thành viên nhóm kiểm tra và viết lại** phần phân tích, diễn giải, kết luận.
-- Không bịa số liệu hay trích dẫn.
-- Mỗi thay đổi qua pull request, có người review.
+- Dữ liệu: *Fuel Consumption Ratings 2014*, Natural Resources Canada, phân phối lại theo [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+- Mẫu xe 3D: [Kenney Car Kit](https://kenney.nl/assets/car-kit) (CC0).

@@ -1,8 +1,8 @@
-"""Linear Regression models, named as in section 09 of the team moodboard.
+"""Linear Regression models M1-M8b (report, chapter 4).
 
-Every model is linear in its parameters. M3h uses the corrected hybrid flag
-(called M3h' in section 12). M7 (fuel consumption x fuel type) is left out on
-purpose: it leaks the target (section 08, P2).
+Every model is linear in its parameters. M3h uses the corrected hybrid flag.
+A model on fuel consumption x fuel type is left out on purpose: it leaks the
+target (preprocessing step P2).
 """
 
 from collections.abc import Callable

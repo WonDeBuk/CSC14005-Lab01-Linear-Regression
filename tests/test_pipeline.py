@@ -1,7 +1,7 @@
 """End-to-end checks on the committed CO2 dataset.
 
-Expected numbers come from the team moodboard (sections 09, 10 and 12), so a
-change that breaks reproducibility of the moodboard fails here.
+Expected numbers are the reference results reported in report/tables/models.tex,
+so a change that breaks reproducibility of the report fails here.
 """
 
 import pandas as pd
@@ -33,7 +33,7 @@ def metrics(tmp_path_factory):
     [("M1", 33.02, 30.16), ("M3", 25.29, 23.80), ("M3h", 24.08, 22.56), ("M4", 25.43, 23.80),
      ("M4log", 25.37, 23.76), ("M5", 25.38, 23.80), ("M8b", 22.61, 21.61)],
 )
-def test_reproduces_moodboard(metrics, name, test_rmse, cv_rmse):
+def test_reproduces_reference_results(metrics, name, test_rmse, cv_rmse):
     assert metrics.loc[name, "RMSE"] == pytest.approx(test_rmse, abs=0.01)
     assert metrics.loc[name, "CV_RMSE_mean"] == pytest.approx(cv_rmse, abs=0.01)
 
@@ -54,3 +54,17 @@ def test_inference():
     f = partial_f_test(train, "M3", "M4").iloc[1]
     assert f["F"] == pytest.approx(1.411, abs=0.001)
 
+
+
+def test_holm_and_coverage_helpers():
+    import numpy as np
+    from statsmodels.stats.multitest import multipletests
+
+    from linreg.evaluate import coverage_by_quartile, holm_adjust
+
+    p = np.array([0.033, 0.0001, 0.9, 0.136, 0.086])
+    assert np.allclose(holm_adjust(p), multipletests(p, method="holm")[1])
+
+    y = np.arange(1.0, 9.0)                      # quartile bins of 2 values each
+    inside, qs, overall, per_q = coverage_by_quartile(y, y - 1, np.where(y > 6, 0, y + 1))
+    assert overall == 0.75 and per_q == [1.0, 1.0, 1.0, 0.0]
