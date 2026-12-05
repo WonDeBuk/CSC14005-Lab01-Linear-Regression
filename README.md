@@ -10,6 +10,7 @@ Dự án dự đoán lượng phát thải CO₂ (g/km) của xe hạng nhẹ **
 |---|---|
 | Báo cáo | [`report/`](report/), biên dịch bằng `make report` |
 | Ứng dụng | **[CO₂ Studio](https://d1dts9wd5j3er9.cloudfront.net)** ([`web/`](web/)) |
+| Video demo | [YouTube](https://youtu.be/P593tugVoM8) |
 | Dữ liệu | [`data/raw/FuelConsumptionCo2.csv`](data/raw/FuelConsumptionCo2.csv), mô tả ở [`data/README.md`](data/README.md) |
 | Notebook | [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), [`notebooks/02_models.ipynb`](notebooks/02_models.ipynb) |
 
@@ -108,7 +109,7 @@ cd infra && terraform init && terraform apply
 | Mã nguồn | repo này (public) |
 | Môi trường | [`requirements.txt`](requirements.txt), [`web/package.json`](web/package.json) |
 | Báo cáo PDF | `report/main.pdf` (biên dịch bằng `make report`) |
-| Video demo ứng dụng | link trong chương 7 của báo cáo |
+| Video demo ứng dụng | [YouTube](https://youtu.be/P593tugVoM8), cũng ghi trong chương 7 của báo cáo |
 
 ## Thành viên
 

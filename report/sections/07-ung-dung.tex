@@ -20,4 +20,6 @@
 
 \subsection{Tích hợp toán học và triển khai}
 Lệnh \texttt{python -m linreg.export\_web} huấn luyện lại M3h và M8b theo đúng \texttt{Pipeline} đã kiểm thử rồi xuất $\hat\beta$, $(X^\top X)^{-1}$, $\hat\sigma^2$, $t_{0{,}975;\,n-p}$ và phân phối đội xe 2014 sang tệp tĩnh \texttt{web/public/model.json}. Giao diện (React 19, TypeScript, Vite) dựng vectơ $x_0$ và tính trực tiếp~\eqref{eq:ci-pi} cùng leverage $h_0$ ngay trên trình duyệt không cần API máy chủ; toàn bộ hạ tầng tĩnh trên Amazon S3 riêng tư và CloudFront (OAC, HTTPS) được khai báo bằng Terraform trong \texttt{infra/}.
-% TODO(team): bổ sung liên kết video demo ứng dụng sau khi quay hoàn tất.
+
+\subsection{Video demo}
+Video demo ứng dụng: \url{https://youtu.be/P593tugVoM8}.
